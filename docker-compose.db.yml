@@ -1,0 +1,20 @@
+# Local PostgreSQL for the section-version database (Rami's lane).
+#   docker compose -f docker-compose.db.yml up -d
+#   (then put COPILOT_DB_URL=postgresql://copilot:copilot@localhost:5432/copilot in .env; the CLI reads .env itself)
+# A second database, copilot_test, is created for tests/test_data_postgres.py.
+# Change the password before deploying anywhere other than your own machine.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - copilot_pg:/var/lib/postgresql/data
+      - ./scripts/create_test_db.sql:/docker-entrypoint-initdb.d/create_test_db.sql:ro
+volumes:
+  copilot_pg:

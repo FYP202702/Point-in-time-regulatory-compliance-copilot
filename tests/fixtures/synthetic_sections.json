@@ -1,0 +1,106 @@
+{
+  "_WARNING": "SYNTHETIC TEST DATA. Part 9001 is a FICTITIOUS regulation invented for unit tests. It is not real US law and must never be shown to users or used in the evaluation set. Real data comes from Rami's eCFR ingestion.",
+  "coverage_start": "2020-01-01",
+  "coverage_end": "2026-09-01",
+  "versions": [
+    {
+      "version_id": "9001.2@2020-01-01",
+      "section_id": "9001.2",
+      "part": "9001",
+      "heading": "§ 9001.2 Definitions.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart A", "§ 9001.2"],
+      "text": "For purposes of this part:\n(a) Creditor means a person who regularly extends consumer credit that is subject to a finance charge.\n(b) Covered loan means a closed-end consumer loan whose principal amount does not exceed the threshold set out in § 9001.4.\n(c) Business day means any day on which the offices of the creditor are open to the public for carrying on substantially all of its business functions.",
+      "valid_from": "2020-01-01",
+      "valid_to": null,
+      "fr_citations": ["SYNTH FR 1"]
+    },
+    {
+      "version_id": "9001.4@2020-01-01",
+      "section_id": "9001.4",
+      "part": "9001",
+      "heading": "§ 9001.4 Coverage threshold.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart A", "§ 9001.4"],
+      "text": "(a) Threshold. This part applies to a consumer loan whose principal amount is $50,000 or less.\n(b) Exclusions. This part does not apply to a loan secured by real property.",
+      "valid_from": "2020-01-01",
+      "valid_to": "2022-07-01",
+      "fr_citations": ["SYNTH FR 1"]
+    },
+    {
+      "version_id": "9001.4@2022-07-01",
+      "section_id": "9001.4",
+      "part": "9001",
+      "heading": "§ 9001.4 Coverage threshold.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart A", "§ 9001.4"],
+      "text": "(a) Threshold. This part applies to a consumer loan whose principal amount is $55,000 or less.\n(b) Exclusions. This part does not apply to a loan secured by real property.",
+      "valid_from": "2022-07-01",
+      "valid_to": "2024-07-01",
+      "fr_citations": ["SYNTH FR 2"]
+    },
+    {
+      "version_id": "9001.4@2024-07-01",
+      "section_id": "9001.4",
+      "part": "9001",
+      "heading": "§ 9001.4 Coverage threshold.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart A", "§ 9001.4"],
+      "text": "(a) Threshold. This part applies to a consumer loan whose principal amount is $60,000 or less.\n(b) Exclusions. This part does not apply to a loan secured by real property or to a loan made to a business.",
+      "valid_from": "2024-07-01",
+      "valid_to": null,
+      "fr_citations": ["SYNTH FR 3"]
+    },
+    {
+      "version_id": "9001.5@2020-01-01",
+      "section_id": "9001.5",
+      "part": "9001",
+      "heading": "§ 9001.5 Late payment fees.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart B", "§ 9001.5"],
+      "text": "(a) Limit. A creditor may not impose a late payment fee on a covered loan that exceeds $25 for any single late payment.\n(b) Grace period. No late payment fee may be imposed unless the payment is more than 10 days late.",
+      "valid_from": "2020-01-01",
+      "valid_to": "2023-01-01",
+      "fr_citations": ["SYNTH FR 1"]
+    },
+    {
+      "version_id": "9001.5@2023-01-01",
+      "section_id": "9001.5",
+      "part": "9001",
+      "heading": "§ 9001.5 Late payment fees.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart B", "§ 9001.5"],
+      "text": "(a) Limit. A creditor may not impose a late payment fee on a covered loan, as defined in § 9001.2(b), that exceeds $30 for any single late payment.\n(b) Grace period. No late payment fee may be imposed unless the payment is more than 15 days late.",
+      "valid_from": "2023-01-01",
+      "valid_to": null,
+      "fr_citations": ["SYNTH FR 2"]
+    },
+    {
+      "version_id": "9001.7@2020-01-01",
+      "section_id": "9001.7",
+      "part": "9001",
+      "heading": "§ 9001.7 Timing of disclosures.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart B", "§ 9001.7"],
+      "text": "The creditor shall deliver the cost disclosure to the consumer within 3 business days after receiving the loan application.",
+      "valid_from": "2020-01-01",
+      "valid_to": "2021-03-15",
+      "fr_citations": ["SYNTH FR 1"]
+    },
+    {
+      "version_id": "9001.7@2021-03-15",
+      "section_id": "9001.7",
+      "part": "9001",
+      "heading": "§ 9001.7 Timing of disclosures.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart B", "§ 9001.7"],
+      "text": "The creditor shall deliver the cost disclosure to the consumer within 5 business days after receiving the loan application.",
+      "valid_from": "2021-03-15",
+      "valid_to": "2024-01-01",
+      "fr_citations": ["SYNTH FR 4"]
+    },
+    {
+      "version_id": "9001.9@2020-01-01",
+      "section_id": "9001.9",
+      "part": "9001",
+      "heading": "§ 9001.9 Record retention.",
+      "path": ["Title 12", "Chapter X", "Part 9001", "Subpart C", "§ 9001.9"],
+      "text": "A creditor shall retain evidence of compliance with this part for 2 years after the date disclosures are required to be made.",
+      "valid_from": "2020-01-01",
+      "valid_to": null,
+      "fr_citations": ["SYNTH FR 1"]
+    }
+  ]
+}
