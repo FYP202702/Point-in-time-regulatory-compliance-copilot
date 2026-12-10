@@ -1,0 +1,7 @@
+.vs/
+__pycache__/
+.venv/
+.env
+node_modules/
+frontend/build/
+data/
