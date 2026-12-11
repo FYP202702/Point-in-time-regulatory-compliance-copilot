@@ -1,20 +1,45 @@
-version : '3.8'
 services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - copilot_pg:/var/lib/postgresql/data
+      - ./scripts/create_test_db.sql:/docker-entrypoint-initdb.d/create_test_db.sql:ro
+
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      COPILOT_DB_URL: postgresql://copilot:copilot@db:5432/copilot
+      COPILOT_CORS_ORIGINS: http://localhost:3000
+    depends_on:
+      - db
     ports:
       - "8000:8000"
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
-      - ./backend:/app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+      - ./backend:/srv/backend
+      - ./copilot_data:/srv/copilot_data
+      - ./copilot_shared:/srv/copilot_shared
 
   frontend:
     build:
       context: ./frontend
+    environment:
+      REACT_APP_API_URL: http://localhost:8000
     ports:
       - "3000:3000"
+    command: npm start
     volumes:
       - ./frontend:/app
       - /app/node_modules
-    command: npm start
+
+volumes:
+  copilot_pg:
