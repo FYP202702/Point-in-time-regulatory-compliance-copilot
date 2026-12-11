@@ -1,62 +1,66 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
+import { askQuestion, getCoverage } from "./api";
+import AnswerCard from "./AnswerCard";
 
 export default function App() {
+  const [coverage, setCoverage] = useState(null);
   const [question, setQuestion] = useState("");
-  const [asOfDate, setAsOfDate] = useState("");
-  const [answers, setAnswers] = useState([]);
+  const [asOf, setAsOf] = useState("");
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSearch = async (e) => {
+  useEffect(() => {
+    getCoverage()
+      .then((c) => { setCoverage(c); setAsOf(c.end); })
+      .catch((e) => setError(e.message));
+  }, []);
+
+  const submit = async (e) => {
     e.preventDefault();
-    
-    // Calls the mocked FastAPI backend
-    const response = await fetch('http://localhost:8000/api/v1/query', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        original_question: question,
-        sub_questions: [
-          { query: question, as_of_date: asOfDate }
-        ]
-      })
-    });
-    
-    const data = await response.json();
-    setAnswers(data);
+    setLoading(true); setError(""); setResult(null);
+    try { setResult(await askQuestion(question, asOf)); }
+    catch (err) { setError(err.message); }
+    finally { setLoading(false); }
   };
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto', fontFamily: 'system-ui' }}>
+    <div style={{ padding: "2rem", maxWidth: 820, margin: "0 auto", fontFamily: "system-ui" }}>
       <h1>Compliance Copilot</h1>
-      <p>Point-in-Time Regulatory Engine</p>
-      
-      <form onSubmit={handleSearch} style={{ display: 'flex', gap: '1rem', marginBottom: '2rem' }}>
-        <input 
-          type="text" 
-          value={question} 
-          onChange={(e) => setQuestion(e.target.value)} 
-          placeholder="Was this practice compliant?"
-          style={{ flexGrow: 1, padding: '0.5rem' }}
+      <p>Ask what the rule said on a given date. Pick the date the practice happened, not today's date.</p>
+
+      <form onSubmit={submit} style={{ display: "flex", gap: "1rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+        <input
+          type="text" value={question} onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Was this practice compliant?" required minLength={3}
+          style={{ flexGrow: 1, padding: "0.5rem", minWidth: 240 }}
         />
-        <input 
-          type="date" 
-          value={asOfDate} 
-          onChange={(e) => setAsOfDate(e.target.value)} 
-          style={{ padding: '0.5rem' }}
-          required
-        />
-        <button type="submit" style={{ padding: '0.5rem 1rem', cursor: 'pointer' }}>Ask</button>
+        <label>
+          As of{" "}
+          <input
+            type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} required
+            min={coverage?.start} max={new Date().toISOString().slice(0, 10)}
+            style={{ padding: "0.5rem" }}
+          />
+        </label>
+        <button type="submit" disabled={loading || !coverage} style={{ padding: "0.5rem 1rem" }}>
+          {loading ? "Asking…" : "Ask"}
+        </button>
       </form>
 
-      <div>
-        {answers.map((ans, idx) => (
-          <div key={idx} style={{ border: '1px solid #ccc', padding: '1rem', marginBottom: '1rem', borderRadius: '4px' }}>
-            <p style={{ fontSize: '0.875rem', color: '#555', margin: '0 0 0.5rem 0' }}>
-              <strong>Snapshot Date:</strong> {ans.snapshot_date} | <strong>Section:</strong> {ans.section_path}
-            </p>
-            <p style={{ margin: 0 }}>{ans.answer_text}</p>
-          </div>
-        ))}
-      </div>
+      {coverage && (
+        <p style={{ fontSize: "0.8rem", color: "#666" }}>
+          Data covers {coverage.start} to {coverage.end} (Part {coverage.parts.join(", ")}).
+        </p>
+      )}
+      {error && <p style={{ color: "#b91c1c" }}>{error}</p>}
+
+      {result && (
+        <>
+          {result.sub_answers.map((s, i) => <AnswerCard key={i} sub={s} coverage={coverage} />)}
+          <p style={{ fontSize: "0.8rem", color: "#666" }}>{result.disclaimer}</p>
+        </>
+      )}
     </div>
   );
 }
