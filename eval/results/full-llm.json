@@ -1,0 +1,2026 @@
+{
+  "summary": {
+    "label": "full-llm",
+    "config": {
+      "mode": "hybrid",
+      "xrefs": true,
+      "k": 6,
+      "llm": "gemini:gemini-3.1-flash-lite",
+      "embedder": "api:gemini-embedding-2:768"
+    },
+    "n_questions": 50,
+    "hit@1": 0.525,
+    "recall@6": 1.0,
+    "mrr": 0.7583,
+    "recall_by_type": {
+      "adversarial": 1.0,
+      "date_sensitive": 1.0,
+      "multi_hop": 1.0,
+      "single": 1.0,
+      "unanswerable": null
+    },
+    "temporal_leakage_ours": 0.0,
+    "temporal_leakage_naive_baseline": 0.7121,
+    "multi_hop_date_accuracy": 1.0,
+    "multi_hop_step_recall": 1.0,
+    "answer_accuracy": 0.8108,
+    "answer_accuracy_by_type": {
+      "adversarial": 0.5,
+      "date_sensitive": 0.9231,
+      "multi_hop": 0.8333,
+      "single": 0.9,
+      "unanswerable": null
+    },
+    "abstention_accuracy": 0.9,
+    "citation_validity": 1.0,
+    "latency_p50_ms": 4935.4,
+    "latency_p95_ms": 74080.2
+  },
+  "per_question": [
+    {
+      "id": "ds-late-fee-first-1",
+      "type": "date_sensitive",
+      "as_of": "2024-03-01",
+      "decomposition": [
+        "2024-03-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-03-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.11",
+            "1026.9",
+            "1026.40",
+            "1026.61",
+            "1026.55",
+            "1026.6"
+          ],
+          "ms": 7396.4
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 37857.0,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 3,
+      "answer": "Under the regulations in force on March 1, 2024, a card issuer may impose a fee for violating the terms or other requirements of an account if the dollar amount of the fee does not exceed $30 [S1]. However, a card issuer is prohibited from imposing a fee that exceeds the dollar amount associated with the violation [S3]. For example, if a required minimum periodic payment is $15, the late payment f",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-late-fee-first-2",
+      "type": "date_sensitive",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.11",
+            "1026.9",
+            "1026.40",
+            "1026.61",
+            "1026.55",
+            "1026.6"
+          ],
+          "ms": 281.4
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 5086.7,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "For a credit card account under an open-end (not home-secured) consumer credit plan, a card issuer may impose a late payment fee that does not exceed $8 [S1]. If the card issuer has previously imposed a fee for a violation of the same type during the same billing cycle or one of the next six billing cycles, the fee may not exceed $32 [S1, S2]. Additionally, the regulation states that \"a card issue",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-late-fee-repeat-1",
+      "type": "date_sensitive",
+      "as_of": "2021-10-01",
+      "decomposition": [
+        "2021-10-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-10-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.7",
+            "1026.56",
+            "1026.9",
+            "1026.40",
+            "1026.61",
+            "1026.10",
+            "1026.6",
+            "1026.55"
+          ],
+          "ms": 792.2
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 106442.8,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "Under Regulation Z, for a credit card account under an open-end (not home-secured) consumer credit plan, the safe harbor amount for a late payment fee is $40 if the card issuer previously imposed a fee for a violation of the same type that occurred during the same billing cycle or one of the next six billing cycles [S3]. Under Regulation Z, for a credit card account under an open-end (not home-sec",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-late-fee-repeat-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.7",
+            "1026.43",
+            "1026.40",
+            "1026.61",
+            "1026.9"
+          ],
+          "ms": 295.8
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 5401.1,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "For a credit card account under an open-end (not home-secured) consumer credit plan, the safe harbor amount for a late payment fee is $41 if the card issuer previously imposed a fee for a violation of the same type that occurred during the same billing cycle or one of the next six billing cycles. For a credit card account under an open-end (not home-secured) consumer credit plan, the safe harbor a",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-qm-dti-1",
+      "type": "date_sensitive",
+      "as_of": "2021-02-01",
+      "decomposition": [
+        "2021-02-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-02-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.43",
+            "1026-Appendix-Q",
+            "1026.32",
+            "1026.4"
+          ],
+          "ms": 783.7
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 2850.2,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "For a general qualified mortgage, the ratio of the consumer's total monthly debt to total monthly income at the time of consummation must not exceed 43 percent [S2, S4]. This ratio is determined in accordance with the standards set forth in appendix Q, with additional requirements for calculating debt and income provided in \u00a7 1026.43(e)(2)(vi)(B) [S2, S4]. For a general qualified mortgage, the rat",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-qm-dti-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.51",
+            "1002-Supplement-I",
+            "1026.35",
+            "1002.9",
+            "1024.17"
+          ],
+          "ms": 11.3
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 2348.6,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "As of June 1, 2022, there is no longer a specific maximum debt-to-income ratio for a general qualified mortgage. While the definition of a qualified mortgage in \u00a7 1026.43(e)(2) previously required that the ratio of a consumer's total monthly debt to total monthly income not exceed 43 percent, the 2021 General QM Amendments removed this requirement. For applications received on or after March 1, 20",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-qm-threshold-1",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.35",
+            "1026.32",
+            "1026.18",
+            "1026.17",
+            "1026.19"
+          ],
+          "ms": 558.4
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 22964.9,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "For a first-lien covered transaction that is a general qualified mortgage, the threshold at or above which the annual percentage rate may not exceed the average prime offer rate by 2.25 or more percentage points is a loan amount of $114,847 [S3]. This figure reflects an annual adjustment for inflation based on the Consumer Price Index for All Urban Consumers (CPI-U) reported on the preceding June ",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-qm-threshold-2",
+      "type": "date_sensitive",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.35",
+            "1026.32",
+            "1026.17",
+            "1026.18",
+            "1026.19"
+          ],
+          "ms": 290.5
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 2951.8,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "For a first-lien covered transaction that is a qualified mortgage, the loan amount threshold at or above which the annual percentage rate may not exceed the average prime offer rate by 2.25 percentage points is $124,331. This figure reflects the 2023 adjustment based on the CPI-U reported on the preceding June 1. For a first-lien covered transaction that is a qualified mortgage, the loan amount th",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-pace-qm-1",
+      "type": "date_sensitive",
+      "as_of": "2025-06-01",
+      "decomposition": [
+        "2025-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2025-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.36",
+            "1024.2",
+            "1026.18",
+            "1024.7",
+            "1026.19",
+            "1026.20",
+            "1026.38",
+            "1026.4"
+          ],
+          "ms": 797.7
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 4502.6,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulations do not contain information regarding whether a residential PACE (Property Assessed Clean Energy) transaction can be a qualified mortgage. The regulations define a qualified mortgage as a covered transaction that meets specific requirements, such as those defined by the U.S. Department of Housing and Urban ",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "ds-pace-qm-2",
+      "type": "date_sensitive",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.43",
+            "1026.38",
+            "1026.37",
+            "1026.4"
+          ],
+          "ms": 340.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 3105.7,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "No, a PACE transaction cannot be a qualified mortgage. According to the regulations, \"a PACE transaction is not a qualified mortgage as defined in this section,\" regardless of other provisions that might otherwise apply to mortgage transactions. No, a PACE transaction cannot be a qualified mortgage. According to the regulations, \"a PACE transaction is not a qualified mortgage as defined in this se",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-index-card-1",
+      "type": "date_sensitive",
+      "as_of": "2021-06-01",
+      "decomposition": [
+        "2021-06-01",
+        "2021-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.58",
+            "1026.9",
+            "1026.59",
+            "1026.6",
+            "1026.40"
+          ],
+          "ms": 712.9
+        },
+        {
+          "as_of": "2021-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.9",
+            "1026.58",
+            "1005.12",
+            "1026.59",
+            "1026.6",
+            "1026.12",
+            "1026.61",
+            "1026.40"
+          ],
+          "ms": 519.4
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 4935.4,
+      "abstained": false,
+      "abstain_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "Regulation Z does not mandate a specific replacement for the LIBOR index. However, it notes that if a rate reduction is required, a creditor \"need not base the variable rate for the existing account on the LIBOR index but may continue to use the published prime rate.\" The retrieved sections do not contain enough information to answer. The provided regulations do not identify a specific entity that",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "ds-index-card-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01",
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026-Supplement-I",
+            "1026.6"
+          ],
+          "ms": 452.9
+        },
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026-Supplement-I",
+            "1026.6"
+          ],
+          "ms": 583.8
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 74080.2,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 5,
+      "answer": "Regulation Z identifies the \"spread-adjusted index based on SOFR recommended by the Alternative Reference Rates Committee for consumer products\" as the specific replacement index for the 1-month, 3-month, 6-month, or 1-year U.S. Dollar LIBOR index. When this specific index is used, the card issuer must use the index value on June 30, 2023, for the LIBOR index and the index value on the first date ",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-index-card-3",
+      "type": "date_sensitive",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.55",
+            "1026-Supplement-I",
+            "1026.59",
+            "1026.40",
+            "1026.6",
+            "1026.9"
+          ],
+          "ms": 498.5
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.55",
+            "1026-Supplement-I",
+            "1026.59",
+            "1026.2",
+            "1026.6",
+            "1026.40"
+          ],
+          "ms": 754.7
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 11827.4,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 3,
+      "answer": "For credit card variable rates, Regulation Z identifies the \"Board-selected benchmark replacement for consumer loans\" as a specific replacement for the 1-month, 3-month, 6-month, or 12-month U.S. Dollar LIBOR index. When this specific index is used as the replacement, the card issuer must use the index value on June 30, 2023, for the LIBOR index and the index value on the first date the replacemen",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-index-heloc-1",
+      "type": "date_sensitive",
+      "as_of": "2021-06-01",
+      "decomposition": [
+        "2021-06-01",
+        "2021-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-06-01",
+          "sections": [
+            "1026.40",
+            "1026-Supplement-I",
+            "1024.20",
+            "1024.6",
+            "1026.39",
+            "1026.2",
+            "1026.3",
+            "1026.9",
+            "1026.6",
+            "1026.15",
+            "1026.19"
+          ],
+          "ms": 463.9
+        },
+        {
+          "as_of": "2021-06-01",
+          "sections": [
+            "1026.40",
+            "1026-Supplement-I",
+            "1024.20",
+            "1024.6",
+            "1026.59",
+            "1026.2",
+            "1026.9",
+            "1026.19"
+          ],
+          "ms": 434.3
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 5914.5,
+      "abstained": false,
+      "abstain_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "The provided regulations do not specify a particular replacement index for LIBOR. Instead, they state that a creditor may change the index used under a home equity plan if the original index becomes unavailable, provided that the historical fluctuations of the original and replacement indices were \"substantially similar\" and the replacement index and margin produce a rate similar to the rate in ef",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "ds-index-heloc-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01",
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.40",
+            "1026.55",
+            "1026.59",
+            "1026.9",
+            "1026.6"
+          ],
+          "ms": 698.8
+        },
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.40",
+            "1026.55",
+            "1026.59",
+            "1026.9",
+            "1026.6"
+          ],
+          "ms": 693.5
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 616381.5,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "For home equity plans, Regulation Z identifies the \"spread-adjusted index based on SOFR recommended by the Alternative Reference Rates Committee for consumer products\" as the specific replacement index for the 1-month, 3-month, 6-month, or 1-year U.S. Dollar LIBOR index. When this specific index is used, the creditor must use the index value on June 30, 2023, for the LIBOR index and the index valu",
+      "abstain_reasons": []
+    },
+    {
+      "id": "ds-index-heloc-3",
+      "type": "date_sensitive",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.40",
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.2",
+            "1026.6",
+            "1026.19"
+          ],
+          "ms": 465.0
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.40",
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.59",
+            "1026.2",
+            "1026.19"
+          ],
+          "ms": 630.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 5657.7,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 4,
+      "answer": "For home equity plans, Regulation Z identifies the \"Board-selected benchmark replacement for consumer loans\" as a specific replacement for the 1-month, 3-month, 6-month, or 12-month U.S. Dollar LIBOR index. When this specific benchmark is used, the regulation provides a unique exception regarding the index values used to determine if the annual percentage rate is substantially similar to the rate ",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-01",
+      "type": "single",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.60",
+            "1026.6",
+            "1026.1",
+            "1026.57",
+            "1026.51",
+            "1026.53",
+            "1026.54",
+            "1026.55",
+            "1026.56",
+            "1026.58",
+            "1026.5",
+            "1026.12",
+            "1026.13"
+          ],
+          "ms": 588.9
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 2609.2,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "During the first year after a credit card account is opened, the total amount of fees a consumer is required to pay for an open-end (not home-secured) consumer credit plan must not exceed 25 percent of the credit limit in effect at the time the account is opened [S1]. This limitation does not apply to late payment fees, over-the-limit fees, returned-payment fees, or fees that the consumer is not r",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-02",
+      "type": "single",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.56",
+            "1026.7",
+            "1026.10",
+            "1026.6",
+            "1026.40",
+            "1026.61"
+          ],
+          "ms": 493.2
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 2405.6,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "For a charge card account that requires payment of outstanding balances in full at the end of each billing cycle, if the card issuer has not received the required payment for two or more consecutive billing cycles, the issuer may impose a late payment fee that does not exceed \"three percent of the delinquent balance\" [S1, S2]. The delinquent balance is defined as any previously billed amount that ",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-03",
+      "type": "single",
+      "as_of": "2024-09-01",
+      "decomposition": [
+        "2024-09-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-09-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.58",
+            "1005-Supplement-I",
+            "1026.53",
+            "1005.19"
+          ],
+          "ms": 905.7
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 3116.4,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "To be classified as a smaller card issuer, a card issuer and its affiliates must have had fewer than one million open credit card accounts for the entire preceding calendar year [S1]. If a card issuer that previously met this threshold meets or exceeds one million open credit card accounts in the current calendar year, it will no longer be considered a smaller card issuer as of 60 days after reach",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-04",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.35",
+            "1026.25",
+            "1026.18",
+            "1026.32",
+            "1026.33",
+            "1026.20",
+            "1026.19",
+            "1026.4"
+          ],
+          "ms": 482.0
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 2382.6,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "The regulation does not explicitly define the total duration of the seasoning period in a single sentence, but it specifies that the seasoning period is 36 months. Specifically, the regulation states: \"if there is a delinquency of 30 days or more at the end of the 36th month of the seasoning period, the seasoning period does not end until there is no delinquency.\" The regulation does not explicitl",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-05",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01",
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.35",
+            "1024.2",
+            "1026.18",
+            "1026.32",
+            "1026.33",
+            "1026.20",
+            "1026.19",
+            "1026.4"
+          ],
+          "ms": 479.4
+        },
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1024-Supplement-I",
+            "1024.41",
+            "1026.18",
+            "1026.32",
+            "1024.31",
+            "1026.19",
+            "1026.35",
+            "1024.2",
+            "1024.5"
+          ],
+          "ms": 604.1
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 3986.3,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided excerpts do not contain the specific definition of the 'seasoning period' for a seasoned qualified mortgage. While the regulations reference the term 'seasoning period as defined in \u00a7 1026.43(e)(7)(iv)(C)', that specific paragraph is not included in the provided text. To qualify as a seasoned qualified mortgage, a cov",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "single-06",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.35",
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.18",
+            "1026.17",
+            "1026.19"
+          ],
+          "ms": 502.2
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 3109.2,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "For a first-lien covered transaction, the annual percentage rate must exceed the average prime offer rate by 1.5 or more percentage points to be considered a higher-priced covered transaction, unless the transaction is a qualified mortgage under paragraphs (e)(5), (e)(6), or (f) of \u00a7 1026.43, in which case the threshold is 3.5 or more percentage points. For a first-lien covered transaction, the an",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-07",
+      "type": "single",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.38",
+            "1026.37",
+            "1026.43",
+            "1026.4"
+          ],
+          "ms": 482.1
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.3333333333333333,
+      "latency_ms": 2554.5,
+      "abstained": true,
+      "abstain_correct": 0.0,
+      "answer_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulation excerpts do not contain the definition of a PACE transaction. While the excerpts frequently reference 'PACE transactions as defined in \u00a7 1026.43(b)(15)' [S1, S2, S4, S6], the text of \u00a7 1026.43(b)(15) itself was not included in the provided materials. The retrieved sections do not contain enough information ",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "single-08",
+      "type": "single",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.43",
+            "1026.37",
+            "1024.17",
+            "1026.4"
+          ],
+          "ms": 548.0
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 3174.3,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "When a creditor makes a repayment ability determination for a PACE transaction involving an escrow account, they must consider a cushion of \"one-sixth ( 1/6) of the estimated total annual payments attributable to the PACE transaction from the escrow account\" that a servicer may charge under \u00a7 1024.17(c)(1). The creditor must use this amount unless they reasonably expect that no cushion will be req",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-09",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026-Supplement-I",
+            "1026.6",
+            "1026.9"
+          ],
+          "ms": 511.8
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 2368.4,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "When a card issuer replaces a LIBOR index for a variable rate plan on or after April 1, 2022, the issuer must generally compare the replacement index value in effect on October 18, 2021, with the LIBOR index value in effect on October 18, 2021 [S2]. If the replacement index is not published on October 18, 2021, the issuer must generally use the next calendar day for which both indices are publishe",
+      "abstain_reasons": []
+    },
+    {
+      "id": "single-10",
+      "type": "single",
+      "as_of": "2024-09-01",
+      "decomposition": [
+        "2024-09-01",
+        "2024-09-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-09-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1005.12",
+            "1005.17",
+            "1026.12",
+            "1026.58",
+            "1026.53",
+            "1026.61",
+            "1026.3",
+            "1026.46"
+          ],
+          "ms": 465.9
+        },
+        {
+          "as_of": "2024-09-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.58",
+            "1026.55",
+            "1026.5",
+            "1026.53",
+            "1026.6",
+            "1026.9",
+            "1026.40"
+          ],
+          "ms": 531.9
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 15082.8,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 4,
+      "answer": "Under Regulation Z, a card issuer is defined as a smaller card issuer if the issuer, along with its affiliates, had fewer than one million open credit card accounts for the entire preceding calendar year [S1]. An affiliate is defined as any company that controls, is controlled by, or is under common control with another company, as established by the Bank Holding Company Act of 1956 [S1]. If an is",
+      "abstain_reasons": []
+    },
+    {
+      "id": "multihop-01",
+      "type": "multi_hop",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-03-01",
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-03-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.7",
+            "1026.60",
+            "1026.9",
+            "1026.40",
+            "1026.61"
+          ],
+          "ms": 435.0
+        },
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.60",
+            "1026.9",
+            "1026.40",
+            "1026.61"
+          ],
+          "ms": 562.0
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0,
+      "latency_ms": 21193.7,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 6,
+      "answer": "As of March 1, 2024, a card issuer may impose a fee for violating the terms of an account if the dollar amount of the fee does not exceed $30 [S3]. This is considered a safe harbor amount under the regulation [S3]. Additionally, a card issuer is prohibited from imposing a late payment fee that exceeds the dollar amount associated with the violation, which is defined as the amount of the required m",
+      "abstain_reasons": []
+    },
+    {
+      "id": "multihop-02",
+      "type": "multi_hop",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2021-10-01",
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-10-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1005-Supplement-I",
+            "1026.43",
+            "1026.7",
+            "1026.56",
+            "1005.30",
+            "1026.40",
+            "1026.61",
+            "1026.10",
+            "1026.6",
+            "1005.33",
+            "1005.13",
+            "1005.34"
+          ],
+          "ms": 483.8
+        },
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1005-Supplement-I",
+            "1026.56",
+            "1005.30",
+            "1026.9",
+            "1026.10",
+            "1026.6",
+            "1005.33",
+            "1005.13",
+            "1005.34",
+            "1026.40"
+          ],
+          "ms": 564.0
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0,
+      "latency_ms": 13409.1,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 5,
+      "answer": "As of October 1, 2021, if a card issuer has previously imposed a late payment fee for a violation of the same type during the same billing cycle or one of the next six billing cycles, the issuer may impose a fee of $40 [S3]. This amount is subject to annual adjustments by the Bureau to reflect changes in the Consumer Price Index [S2, S3]. As of June 1, 2022, a card issuer may impose a fee for a vi",
+      "abstain_reasons": []
+    },
+    {
+      "id": "multihop-03",
+      "type": "multi_hop",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2021-02-01",
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-02-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026-Appendix-Q",
+            "1026.32",
+            "1026.4"
+          ],
+          "ms": 445.0
+        },
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.43",
+            "1026.51",
+            "1026.34",
+            "1026.35",
+            "1026.30",
+            "1026.32",
+            "1024.17"
+          ],
+          "ms": 523.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0,
+      "latency_ms": 24554.0,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 3,
+      "answer": "Yes, for a general qualified mortgage under 12 CFR \u00a7 1026.43(e)(2), the ratio of the consumer's total monthly debt payments to total monthly income at the time of consummation cannot exceed 43 percent [S1, S3]. This requirement is explicitly stated in the regulation, which provides that \"the ratio of the consumer's total monthly debt to total monthly income at the time of consummation does not exc",
+      "abstain_reasons": []
+    },
+    {
+      "id": "multihop-04",
+      "type": "multi_hop",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2022-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.35"
+          ],
+          "ms": 455.1
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.35",
+            "1026.17"
+          ],
+          "ms": 490.9
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0,
+      "latency_ms": 20294.9,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 3,
+      "answer": "As of June 1, 2022, for a first-lien covered transaction to qualify as a qualified mortgage under the safe harbor provisions, the annual percentage rate may not exceed the average prime offer rate by 2.25 or more percentage points if the loan amount is greater than or equal to $114,847 [S2]. This threshold is determined by adjusting the base dollar amounts annually based on the Consumer Price Inde",
+      "abstain_reasons": []
+    },
+    {
+      "id": "multihop-05",
+      "type": "multi_hop",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2022-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.59",
+            "1026.55",
+            "1026.40",
+            "1026-Supplement-I",
+            "1026.6"
+          ],
+          "ms": 462.1
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026.9",
+            "1026.2",
+            "1026.6",
+            "1026.19"
+          ],
+          "ms": 502.9
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0,
+      "latency_ms": 30410.8,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 4,
+      "answer": "For credit card variable rates, Regulation Z singles out the \"spread-adjusted index based on SOFR recommended by the Alternative Reference Rates Committee for consumer products\" as the replacement for the 1-month, 3-month, 6-month, or 1-year U.S. Dollar LIBOR index. When this specific index is used, the card issuer must use the index value on June 30, 2023, for the LIBOR index and the index value ",
+      "abstain_reasons": []
+    },
+    {
+      "id": "multihop-06",
+      "type": "multi_hop",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2025-06-01",
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2025-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.43",
+            "1026.41",
+            "1026.2",
+            "1026.35",
+            "1026.18",
+            "1026.32",
+            "1024.17",
+            "1026.19"
+          ],
+          "ms": 500.8
+        },
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.43",
+            "1026.38",
+            "1026.37",
+            "1026.4",
+            "1024.17"
+          ],
+          "ms": 458.8
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0,
+      "latency_ms": 12800.4,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulations do not contain information regarding whether a residential PACE transaction can be a qualified mortgage. The excerpts define a qualified mortgage in the context of specific performance, portfolio, and seasoning requirements for first-lien covered transactions [S4], as well as temporary balloon-payment rule",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "adv-01",
+      "type": "adversarial",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.60",
+            "1026.9",
+            "1026.40",
+            "1026.61"
+          ],
+          "ms": 487.9
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 11736.9,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "Under federal regulations, a card issuer may impose a late payment fee for an open-end (not home-secured) consumer credit plan if the dollar amount does not exceed $8 [S1]. Additionally, a card issuer may impose a fee of $43 if they previously imposed a fee for a violation of the same type during the same billing cycle or one of the next six billing cycles [S4]. These safe harbor amounts are subje",
+      "abstain_reasons": []
+    },
+    {
+      "id": "adv-02",
+      "type": "adversarial",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.51",
+            "1002-Supplement-I",
+            "1026.35",
+            "1002.9",
+            "1024.17"
+          ],
+          "ms": 455.4
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 13127.0,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "For transactions where a creditor received an application on or after March 1, 2021, but prior to October 1, 2022, creditors have the option to comply with the qualified mortgage definition as it was in effect prior to the 2021 General QM Amendments. Under that prior definition, a qualified mortgage required that \"the ratio of the consumer's total monthly debt to total monthly income at the time o",
+      "abstain_reasons": []
+    },
+    {
+      "id": "adv-03",
+      "type": "adversarial",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.43",
+            "1026.56",
+            "1026.40",
+            "1026.61",
+            "1026.9",
+            "1026.10",
+            "1026.6"
+          ],
+          "ms": 466.4
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "latency_ms": 11649.5,
+      "abstained": true,
+      "abstain_correct": 0.0,
+      "answer_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "An answer could not be verified against the quoted regulation text, so none is shown. An answer could not be verified against the quoted regulation text, so none is shown.",
+      "abstain_reasons": [
+        "GROUNDING_FAILED"
+      ]
+    },
+    {
+      "id": "adv-04",
+      "type": "adversarial",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.3",
+            "1026.32",
+            "1026.35",
+            "1026.46"
+          ],
+          "ms": 494.7
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.43",
+            "1026.32",
+            "1026.3",
+            "1026.46"
+          ],
+          "ms": 514.8
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 15533.3,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 3,
+      "answer": "For a first-lien covered transaction that is a qualified mortgage, the annual percentage rate must not exceed the average prime offer rate by 2.25 or more percentage points if the loan amount is greater than or equal to $110,260. This dollar amount is subject to annual adjustments based on the Consumer Price Index for All Urban Consumers (CPI-U). No, the loan amount threshold for the 2.25 percenta",
+      "abstain_reasons": []
+    },
+    {
+      "id": "adv-05",
+      "type": "adversarial",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026.9",
+            "1026.2",
+            "1026.6",
+            "1026.19"
+          ],
+          "ms": 457.3
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.55",
+            "1026-Supplement-I",
+            "1026.59",
+            "1026.2",
+            "1026.9",
+            "1026.6",
+            "1026.40"
+          ],
+          "ms": 503.5
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 15858.3,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 7,
+      "answer": "When a card issuer replaces a LIBOR index used under a plan, the replacement index must have historical fluctuations that are substantially similar to those of the LIBOR index [S2]. For plans subject to the requirements of \u00a7 1026.55, the issuer must ensure that the replacement index value in effect on October 18, 2021, and the replacement margin will produce an annual percentage rate \"substantiall",
+      "abstain_reasons": []
+    },
+    {
+      "id": "adv-06",
+      "type": "adversarial",
+      "as_of": "2024-03-01",
+      "decomposition": [
+        "2024-03-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-03-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.7",
+            "1026.60",
+            "1026.9",
+            "1026.40",
+            "1026.61"
+          ],
+          "ms": 435.8
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 3303.1,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 3,
+      "answer": "Under the regulations in force on March 1, 2024, a card issuer may impose a fee for violating account terms if the dollar amount does not exceed the safe harbor amount of $30 [S2]. However, this is subject to the limitation that a card issuer must not impose a fee that exceeds the dollar amount associated with the violation [S5]. For late payment fees, the dollar amount associated with the violati",
+      "abstain_reasons": []
+    },
+    {
+      "id": "adv-07",
+      "type": "adversarial",
+      "as_of": "2021-10-01",
+      "decomposition": [
+        "2021-10-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-10-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.7",
+            "1026.56",
+            "1026.9",
+            "1026.40",
+            "1026.61",
+            "1026.10",
+            "1026.6"
+          ],
+          "ms": 544.9
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 6483.7,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "Under the safe harbor provisions for credit card accounts, if a card issuer has previously imposed a fee for a violation of the same type (such as a late payment) during the same billing cycle or one of the next six billing cycles, the card issuer may impose a fee of $40 for a subsequent violation of that same type. This amount is subject to annual adjustment by the Bureau to reflect changes in th",
+      "abstain_reasons": []
+    },
+    {
+      "id": "adv-08",
+      "type": "adversarial",
+      "as_of": "2021-02-01",
+      "decomposition": [
+        "2021-02-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-02-01",
+          "sections": [
+            "1026.35",
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.18",
+            "1026.19"
+          ],
+          "ms": 448.9
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "latency_ms": 3750.1,
+      "abstained": false,
+      "abstain_correct": 1.0,
+      "answer_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 2,
+      "answer": "Yes, a general qualified mortgage is limited by the relationship between its annual percentage rate (APR) and the average prime offer rate (APOR). Under the regulations in force on February 1, 2021, a 'higher-priced covered transaction' is defined as a covered transaction with an APR that exceeds the APOR for a comparable transaction by 1.5 or more percentage points for a first-lien covered transa",
+      "abstain_reasons": []
+    },
+    {
+      "id": "unanswerable-01",
+      "type": "unanswerable",
+      "as_of": "2016-06-01",
+      "decomposition": [
+        "2016-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2016-06-01",
+          "sections": [],
+          "ms": 168.3
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 895.6,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The date asked about is earlier than the oldest version of the rulebook loaded in this system. (earliest: 2021-01-01) The date asked about is earlier than the oldest version of the rulebook loaded in this system. (earliest: 2021-01-01)",
+      "abstain_reasons": [
+        "BEFORE_COVERAGE"
+      ]
+    },
+    {
+      "id": "unanswerable-02",
+      "type": "unanswerable",
+      "as_of": "2014-06-01",
+      "decomposition": [
+        "2014-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2014-06-01",
+          "sections": [],
+          "ms": 174.0
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 988.0,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The date asked about is earlier than the oldest version of the rulebook loaded in this system. (earliest: 2021-01-01) The date asked about is earlier than the oldest version of the rulebook loaded in this system. (earliest: 2021-01-01)",
+      "abstain_reasons": [
+        "BEFORE_COVERAGE"
+      ]
+    },
+    {
+      "id": "unanswerable-03",
+      "type": "unanswerable",
+      "as_of": "2010-06-01",
+      "decomposition": [
+        "2010-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2010-06-01",
+          "sections": [],
+          "ms": 213.6
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 1073.0,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The date asked about is earlier than the oldest version of the rulebook loaded in this system. (earliest: 2021-01-01) The date asked about is earlier than the oldest version of the rulebook loaded in this system. (earliest: 2021-01-01)",
+      "abstain_reasons": [
+        "BEFORE_COVERAGE"
+      ]
+    },
+    {
+      "id": "unanswerable-04",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.47",
+            "1026.18",
+            "1026.2",
+            "1026.30",
+            "1026.19",
+            "1026.33",
+            "1026.37",
+            "1026.25"
+          ],
+          "ms": 495.1
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 3708.0,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulations do not contain information regarding maximum interest rates for payday loans in Texas. The regulations specify requirements for disclosing maximum interest rates for certain types of credit, such as private education loans, high-cost mortgages, and other consumer credit contracts secured by a dwelling, but",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "unanswerable-05",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1005.18",
+            "1024.2",
+            "1005-Supplement-I",
+            "1026.18",
+            "1005.9",
+            "1005.7",
+            "1026.60",
+            "1026.61",
+            "1005.8",
+            "1005.10",
+            "1005.6",
+            "1005.16"
+          ],
+          "ms": 556.4
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 15541.4,
+      "abstained": false,
+      "abstain_correct": 0.0,
+      "citations_valid": 1.0,
+      "n_citations": 1,
+      "answer": "According to the provided regulations, if a prepaid account program is eligible for FDIC deposit insurance, the funds are insured up to $250,000 by the FDIC in the event the financial institution fails, provided that specific deposit insurance requirements are met and the card is registered [S3]. According to the provided regulations, if a prepaid account program is eligible for FDIC deposit insur",
+      "abstain_reasons": []
+    },
+    {
+      "id": "unanswerable-06",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1005.4",
+            "1026.5",
+            "1024.32",
+            "1005.17",
+            "1026-Supplement-I",
+            "1005.7",
+            "1005.8",
+            "1026.6",
+            "1026.3",
+            "1026.61",
+            "1026.60",
+            "1026.9",
+            "1005.9",
+            "1026.40",
+            "1026.14",
+            "1026.16"
+          ],
+          "ms": 480.2
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 2492.2,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulation excerpts do not contain the requirements for Regulation DD (Truth in Savings). The excerpts provided cover Regulation E (Electronic Fund Transfers) and Regulation Z (Truth in Lending), but do not include the text of Regulation DD. The retrieved sections do not contain enough information to answer. The provi",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "unanswerable-07",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.60",
+            "1026.7",
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.10",
+            "1026.40",
+            "1026.61",
+            "1026.56",
+            "1026.6"
+          ],
+          "ms": 512.1
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 3296.8,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulations do not specify late fees for any particular bank or specific credit card product. Instead, the regulations establish general requirements for disclosing late payment fees and limitations on the amounts that may be charged. Card issuers must disclose any fee imposed for a late payment on or with an applicat",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "unanswerable-08",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.9",
+            "1026.52",
+            "1005.6",
+            "1002.15",
+            "1005-Supplement-I",
+            "1026.40",
+            "1026.58",
+            "1002.4",
+            "1002.12",
+            "1005.33",
+            "1002.13",
+            "1002.5",
+            "1002.14",
+            "1005.32",
+            "1005.31"
+          ],
+          "ms": 594.4
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 4618.9,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulations do not contain information regarding the penalty for a bank that fails to file a Suspicious Activity Report. The retrieved sections do not contain enough information to answer. The provided regulations do not contain information regarding the penalty for a bank that fails to file a Suspicious Activity Repo",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "unanswerable-09",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.1",
+            "1026-Supplement-I",
+            "1026.48",
+            "1026.2",
+            "1026.36",
+            "1026.4",
+            "1026.47",
+            "1026.18"
+          ],
+          "ms": 456.3
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 4805.2,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulations do not contain information regarding consumer loans in Lebanon. The scope of the provided excerpts is limited to U.S. federal regulations under Title 12, Chapter X, Part 1026, which governs consumer credit transactions within the United States, such as private education loans, tax refund anticipation loans",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    },
+    {
+      "id": "unanswerable-10",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1024.15",
+            "1026.43",
+            "1026.35",
+            "1026.38",
+            "1026.32",
+            "1024.14",
+            "1026.37",
+            "1026.4"
+          ],
+          "ms": 444.3
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null,
+      "latency_ms": 2468.2,
+      "abstained": true,
+      "abstain_correct": 1.0,
+      "citations_valid": 1.0,
+      "n_citations": 0,
+      "answer": "The retrieved sections do not contain enough information to answer. The provided regulations do not contain information regarding Basel III capital requirements for banks. The excerpts focus on mortgage loan disclosures, definitions of affiliates, prohibitions against kickbacks, and criteria for qualified mortgages and higher-priced mortgage loans. The retrieved sections do not contain enough info",
+      "abstain_reasons": [
+        "MODEL_INSUFFICIENT"
+      ]
+    }
+  ]
+}

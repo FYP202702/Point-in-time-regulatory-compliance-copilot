@@ -1,0 +1,1243 @@
+{
+  "summary": {
+    "label": "baseline",
+    "config": {
+      "mode": "dense",
+      "xrefs": false,
+      "k": 6,
+      "llm": null,
+      "embedder": "api:gemini-embedding-2:768"
+    },
+    "n_questions": 50,
+    "hit@1": 0.75,
+    "recall@6": 1.0,
+    "mrr": 0.875,
+    "recall_by_type": {
+      "adversarial": 1.0,
+      "date_sensitive": 1.0,
+      "multi_hop": 1.0,
+      "single": 1.0,
+      "unanswerable": null
+    },
+    "temporal_leakage_ours": 0.0,
+    "temporal_leakage_naive_baseline": 0.6637,
+    "multi_hop_date_accuracy": 1.0,
+    "multi_hop_step_recall": 1.0
+  },
+  "per_question": [
+    {
+      "id": "ds-late-fee-first-1",
+      "type": "date_sensitive",
+      "as_of": "2024-03-01",
+      "decomposition": [
+        "2024-03-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-03-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.5"
+          ],
+          "ms": 938.5
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-late-fee-first-2",
+      "type": "date_sensitive",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.5"
+          ],
+          "ms": 448.7
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-late-fee-repeat-1",
+      "type": "date_sensitive",
+      "as_of": "2021-10-01",
+      "decomposition": [
+        "2021-10-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-10-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.7",
+            "1026.55"
+          ],
+          "ms": 1049.9
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "ds-late-fee-repeat-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.55"
+          ],
+          "ms": 453.2
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-qm-dti-1",
+      "type": "date_sensitive",
+      "as_of": "2021-02-01",
+      "decomposition": [
+        "2021-02-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-02-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026-Appendix-Q"
+          ],
+          "ms": 976.3
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-qm-dti-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.34"
+          ],
+          "ms": 2.8
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-qm-threshold-1",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.35",
+            "1026.32"
+          ],
+          "ms": 501.4
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "ds-qm-threshold-2",
+      "type": "date_sensitive",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.35",
+            "1026.32"
+          ],
+          "ms": 454.0
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "ds-pace-qm-1",
+      "type": "date_sensitive",
+      "as_of": "2025-06-01",
+      "decomposition": [
+        "2025-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2025-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.2",
+            "1026.36"
+          ],
+          "ms": 976.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-pace-qm-2",
+      "type": "date_sensitive",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.43",
+            "1026.37",
+            "1026.38"
+          ],
+          "ms": 639.0
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-index-card-1",
+      "type": "date_sensitive",
+      "as_of": "2021-06-01",
+      "decomposition": [
+        "2021-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.59",
+            "1026.6"
+          ],
+          "ms": 1239.9
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "ds-index-card-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026-Supplement-I"
+          ],
+          "ms": 3.7
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-index-card-3",
+      "type": "date_sensitive",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.59",
+            "1026.2"
+          ],
+          "ms": 4.1
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "ds-index-heloc-1",
+      "type": "date_sensitive",
+      "as_of": "2021-06-01",
+      "decomposition": [
+        "2021-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-06-01",
+          "sections": [
+            "1026.40",
+            "1026-Supplement-I",
+            "1024.6",
+            "1024.20"
+          ],
+          "ms": 452.5
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-index-heloc-2",
+      "type": "date_sensitive",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.40",
+            "1026.55",
+            "1026.59",
+            "1026-Supplement-I"
+          ],
+          "ms": 2.9
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "ds-index-heloc-3",
+      "type": "date_sensitive",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.40",
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.2"
+          ],
+          "ms": 2.5
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-01",
+      "type": "single",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.6",
+            "1026.1",
+            "1026.60"
+          ],
+          "ms": 465.0
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-02",
+      "type": "single",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.60"
+          ],
+          "ms": 503.2
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-03",
+      "type": "single",
+      "as_of": "2024-09-01",
+      "decomposition": [
+        "2024-09-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-09-01",
+          "sections": [
+            "1026.52",
+            "1026.58",
+            "1026-Supplement-I",
+            "1005.19"
+          ],
+          "ms": 925.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-04",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.25",
+            "1026.36"
+          ],
+          "ms": 463.8
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-05",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.36",
+            "1026.25"
+          ],
+          "ms": 501.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-06",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.35",
+            "1026.43",
+            "1026.32",
+            "1026-Supplement-I"
+          ],
+          "ms": 543.0
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "single-07",
+      "type": "single",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.38",
+            "1026.43",
+            "1026.37"
+          ],
+          "ms": 500.0
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "single-08",
+      "type": "single",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.43",
+            "1026.37",
+            "1026.38",
+            "1024.17"
+          ],
+          "ms": 460.7
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-09",
+      "type": "single",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026-Supplement-I"
+          ],
+          "ms": 472.9
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "single-10",
+      "type": "single",
+      "as_of": "2024-09-01",
+      "decomposition": [
+        "2024-09-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-09-01",
+          "sections": [
+            "1026.52",
+            "1026.58",
+            "1026-Supplement-I",
+            "1005.19"
+          ],
+          "ms": 601.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "multihop-01",
+      "type": "multi_hop",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-03-01",
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-03-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.60"
+          ],
+          "ms": 462.0
+        },
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.60"
+          ],
+          "ms": 6.5
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0
+    },
+    {
+      "id": "multihop-02",
+      "type": "multi_hop",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2021-10-01",
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-10-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.52",
+            "1026.7",
+            "1026.55"
+          ],
+          "ms": 499.7
+        },
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.55"
+          ],
+          "ms": 2.5
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0
+    },
+    {
+      "id": "multihop-03",
+      "type": "multi_hop",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2021-02-01",
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-02-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026-Appendix-Q"
+          ],
+          "ms": 461.2
+        },
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.35"
+          ],
+          "ms": 3.1
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0
+    },
+    {
+      "id": "multihop-04",
+      "type": "multi_hop",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2022-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.35"
+          ],
+          "ms": 645.0
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.43",
+            "1026.32",
+            "1026.35"
+          ],
+          "ms": 6.4
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0
+    },
+    {
+      "id": "multihop-05",
+      "type": "multi_hop",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2022-06-01",
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.55",
+            "1026.59",
+            "1026.40",
+            "1026-Supplement-I"
+          ],
+          "ms": 471.3
+        },
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026.55",
+            "1026.59",
+            "1026-Supplement-I",
+            "1026.2"
+          ],
+          "ms": 3.0
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0
+    },
+    {
+      "id": "multihop-06",
+      "type": "multi_hop",
+      "as_of": "2026-06-01",
+      "decomposition": [
+        "2025-06-01",
+        "2026-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2025-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.36",
+            "1026.2"
+          ],
+          "ms": 605.1
+        },
+        {
+          "as_of": "2026-06-01",
+          "sections": [
+            "1026.43",
+            "1026.37",
+            "1026.38"
+          ],
+          "ms": 3.7
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0,
+      "date_accuracy": 1.0,
+      "step_recall": 1.0
+    },
+    {
+      "id": "adv-01",
+      "type": "adversarial",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.10"
+          ],
+          "ms": 505.8
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "adv-02",
+      "type": "adversarial",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.43",
+            "1026-Supplement-I",
+            "1026.32",
+            "1026.25"
+          ],
+          "ms": 497.4
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "adv-03",
+      "type": "adversarial",
+      "as_of": "2022-06-01",
+      "decomposition": [
+        "2022-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2022-06-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.55"
+          ],
+          "ms": 508.9
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "adv-04",
+      "type": "adversarial",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.43",
+            "1026.37",
+            "1026.32"
+          ],
+          "ms": 489.3
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "adv-05",
+      "type": "adversarial",
+      "as_of": "2023-06-01",
+      "decomposition": [
+        "2023-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2023-06-01",
+          "sections": [
+            "1026-Supplement-I",
+            "1026.55",
+            "1026.59",
+            "1026.2"
+          ],
+          "ms": 511.1
+        }
+      ],
+      "hit1": 0.0,
+      "recall": 1.0,
+      "rr": 0.5
+    },
+    {
+      "id": "adv-06",
+      "type": "adversarial",
+      "as_of": "2024-03-01",
+      "decomposition": [
+        "2024-03-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-03-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.10"
+          ],
+          "ms": 522.6
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "adv-07",
+      "type": "adversarial",
+      "as_of": "2021-10-01",
+      "decomposition": [
+        "2021-10-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-10-01",
+          "sections": [
+            "1026.52",
+            "1026-Supplement-I",
+            "1026.7",
+            "1026.41"
+          ],
+          "ms": 482.9
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "adv-08",
+      "type": "adversarial",
+      "as_of": "2021-02-01",
+      "decomposition": [
+        "2021-02-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2021-02-01",
+          "sections": [
+            "1026.43",
+            "1026.35",
+            "1026-Supplement-I",
+            "1026.22",
+            "1026.32"
+          ],
+          "ms": 502.4
+        }
+      ],
+      "hit1": 1.0,
+      "recall": 1.0,
+      "rr": 1.0
+    },
+    {
+      "id": "unanswerable-01",
+      "type": "unanswerable",
+      "as_of": "2016-06-01",
+      "decomposition": [
+        "2016-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2016-06-01",
+          "sections": [],
+          "ms": 161.3
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-02",
+      "type": "unanswerable",
+      "as_of": "2014-06-01",
+      "decomposition": [
+        "2014-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2014-06-01",
+          "sections": [],
+          "ms": 164.4
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-03",
+      "type": "unanswerable",
+      "as_of": "2010-06-01",
+      "decomposition": [
+        "2010-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2010-06-01",
+          "sections": [],
+          "ms": 165.9
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-04",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.32",
+            "1026-Supplement-I",
+            "1026-Appendix-J",
+            "1026.47",
+            "1026.30"
+          ],
+          "ms": 500.2
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-05",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1024.2",
+            "1005-Supplement-I",
+            "1005.18",
+            "1005.6",
+            "1026.43"
+          ],
+          "ms": 513.9
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-06",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.18",
+            "1026.5",
+            "1026.6",
+            "1005.7"
+          ],
+          "ms": 443.0
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-07",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.7",
+            "1026.60",
+            "1026.52",
+            "1026-Supplement-I",
+            "1026-Appendix-G"
+          ],
+          "ms": 490.0
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-08",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1002.16",
+            "1026.52",
+            "1026.9",
+            "1026.43"
+          ],
+          "ms": 513.6
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-09",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.36",
+            "1026.48",
+            "1026.4",
+            "1026-Supplement-I",
+            "1026.43"
+          ],
+          "ms": 475.0
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    },
+    {
+      "id": "unanswerable-10",
+      "type": "unanswerable",
+      "as_of": "2024-06-01",
+      "decomposition": [
+        "2024-06-01"
+      ],
+      "steps": [
+        {
+          "as_of": "2024-06-01",
+          "sections": [
+            "1026.43",
+            "1026.35",
+            "1026.51",
+            "1026.25"
+          ],
+          "ms": 521.3
+        }
+      ],
+      "hit1": null,
+      "recall": null,
+      "rr": null
+    }
+  ]
+}
