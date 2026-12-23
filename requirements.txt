@@ -2,3 +2,5 @@ requests>=2.31
 pytest>=8
 # PostgreSQL driver (the project database is PostgreSQL)
 psycopg[binary]>=3.1
+numpy>=1.26
+pydantic>=2.5
