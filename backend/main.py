@@ -15,14 +15,12 @@ from copilot_data.config import DataSettings
 from copilot_data.db import connect
 from copilot_data.diff import diff_section
 from copilot_data.store import Store
+from copilot_shared.contract import is_in_force
 from copilot_shared.envfile import load_dotenv
 
-from .engine import build_engine
+from .engine import DEFAULT_DISCLAIMER, build_engine
 
 load_dotenv()   # same .env the CLI reads; real environment variables still win
-
-DISCLAIMER = ("This tool retrieves and explains regulation text as it stood on a date. "
-              "It is not legal advice.")
 
 app = FastAPI(title="Compliance Copilot API")
 app.add_middleware(
@@ -52,9 +50,10 @@ def engine():
 
 
 def _coverage() -> tuple[date, date]:
-    lo, hi = store().coverage()
+    """The range the ENGINE can answer for (Brian's index, or the stub's database)."""
+    lo, hi = engine().coverage()
     if lo is None:
-        raise HTTPException(503, "No active snapshots yet. Ingest data first (rami.ps1 fetch-planned / rebuild).")
+        raise HTTPException(503, "No data loaded yet: the answer engine has an empty index.")
     return lo, hi
 
 
@@ -66,6 +65,17 @@ def _check_date(d: date) -> None:
         raise HTTPException(422, f"as-of date {d} is in the future.")
 
 
+def _check_store_date(d: date) -> None:
+    """Sections, history and diff come from Rami's database, whose range can differ from the index."""
+    lo, hi = store().coverage()
+    if lo is None:
+        raise HTTPException(503, "No active snapshots in the database yet. Ingest data first (rami.ps1).")
+    if d < lo:
+        raise HTTPException(422, f"date {d} is before the database coverage starts ({lo}).")
+    if d > date.today():
+        raise HTTPException(422, f"date {d} is in the future.")
+
+
 # ---------------------------------------------------------------- models
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
@@ -73,25 +83,33 @@ class AskRequest(BaseModel):
 
 
 class Citation(BaseModel):
+    label: str | None = None
     version_id: str
     section_id: str
     heading: str
     path: list[str]
     valid_from: date
     valid_to: date | None
+    quote: str | None = None
 
 
 class SubAnswer(BaseModel):
     question: str
     status: str                         # "answered" | "abstained"
     answer: str
+    as_of: date
     snapshot_date: date
     section_path: str | None
+    abstain_reason: str | None = None
+    warnings: list[str] = []
     citations: list[Citation]
 
 
 class AskResponse(BaseModel):
+    query_id: str | None = None
     engine: str
+    status: str                         # "answered" | "partial" | "abstained" | "error"
+    summary: str
     disclaimer: str
     sub_answers: list[SubAnswer]
 
@@ -105,48 +123,51 @@ def health():
 @app.get("/api/v1/coverage")
 def coverage():
     lo, hi = _coverage()
-    return {"start": lo, "end": hi, "parts": list(settings().parts)}
+    d_lo, d_hi = store().coverage()
+    return {"start": lo, "end": hi, "parts": engine().parts(), "diff_start": d_lo, "diff_end": d_hi}
 
 
 @app.post("/api/v1/ask", response_model=AskResponse)
 def ask(req: AskRequest):
-    lo, hi = _coverage()
+    _, hi = _coverage()
     on = req.as_of or hi
     _check_date(on)
+    payload = engine().ask(req.question, on)
     subs: list[SubAnswer] = []
-    for raw in engine().ask(req.question, on):
-        sub_on = raw["as_of"]
-        _check_date(sub_on)
-        cites, status, answer = [], raw["status"], raw["answer"]
-        for vid in raw["version_ids"]:
-            v = store().version(vid)
-            # defence in depth: a version not in force on the date must never reach the user
-            if v is None or not v.in_force_on(sub_on):
-                status, answer = "abstained", "Withheld: a cited provision was not in force on this date."
-                cites = []
-                break
-            cites.append(Citation(version_id=v.version_id, section_id=v.section_id, heading=v.heading,
-                                  path=v.path, valid_from=v.valid_from, valid_to=v.valid_to))
+    for raw in payload["sub_answers"]:
+        snap = raw["snapshot_date"]
+        status, answer, reason, cites = raw["status"], raw["answer"], raw["abstain_reason"], raw["citations"]
+        # defence in depth: a citation that was not in force on the answer's date must never reach the user
+        if any(not is_in_force(c["valid_from"], c["valid_to"], snap) for c in cites):
+            status, reason, cites = "abstained", "GUARD_BLOCKED", []
+            answer = "Withheld: a cited provision was not in force on this date."
         subs.append(SubAnswer(
-            question=raw["question"], status=status, answer=answer, snapshot_date=sub_on,
-            section_path=" > ".join(cites[0].path) if cites else None, citations=cites))
-    return AskResponse(engine=engine().name, disclaimer=DISCLAIMER, sub_answers=subs)
+            question=raw["question"], status=status, answer=answer, as_of=raw["as_of"], snapshot_date=snap,
+            section_path=" > ".join(cites[0]["path"]) if cites else None, abstain_reason=reason,
+            warnings=raw["warnings"], citations=[Citation(**c) for c in cites]))
+    n_ok = sum(s.status == "answered" for s in subs)
+    overall = payload["status"]
+    if overall != "error" and subs:
+        overall = "answered" if n_ok == len(subs) else ("partial" if n_ok else "abstained")
+    return AskResponse(query_id=payload["query_id"], engine=engine().name, status=overall,
+                       summary=payload["summary"], disclaimer=payload["disclaimer"] or DEFAULT_DISCLAIMER,
+                       sub_answers=subs)
 
 
 @app.get("/api/v1/sections")
 def list_sections(part: str, as_of: date | None = None):
-    _, hi = _coverage()
+    _, hi = store().coverage()
     on = as_of or hi
-    _check_date(on)
+    _check_store_date(on)
     return [{"section_id": v.section_id, "heading": v.heading, "path": v.path, "version_id": v.version_id}
             for v in store().versions_at(part, on)]
 
 
 @app.get("/api/v1/sections/{section_id}")
 def get_section(section_id: str, as_of: date | None = None):
-    _, hi = _coverage()
+    _, hi = store().coverage()
     on = as_of or hi
-    _check_date(on)
+    _check_store_date(on)
     v = store().version_at(section_id, on)
     if v is None:
         raise HTTPException(404, f"{section_id} was not in force on {on}.")
@@ -163,6 +184,6 @@ def section_history(section_id: str):
 
 @app.get("/api/v1/diff")
 def diff(section_id: str, date_a: date, date_b: date):
-    _check_date(date_a)
-    _check_date(date_b)
+    _check_store_date(date_a)
+    _check_store_date(date_b)
     return diff_section(store(), section_id, date_a, date_b).to_dict()
