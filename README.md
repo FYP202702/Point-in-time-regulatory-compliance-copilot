@@ -79,3 +79,61 @@ packages into one Git repository).
 ```powershell
 .\scripts\windows\rami.ps1 export      # data\section_versions.jsonl + data\section_versions.meta.json
 ```
+# Tony
+## Run the app (API + UI)
+
+Setup, PostgreSQL and the `rami.ps1` CLI are described above. This section covers the application layer (API and UI).
+
+**What you need that is not in Git**
+
+- `data\index.sqlite`: Brian's search index. Get it from the team and put it in `data\`.
+- A Gemini API key in your local `.env` as `LLM_API_KEY`. Never commit it.
+- Node.js 18+ for the UI (or use Docker for the UI, see below).
+
+**1. Configure `.env`**
+
+Copy `.env.example` to `.env` (see above), then set `LLM_API_KEY`. The other engine settings are already in `.env.example`.
+
+**2. Load data into the database** (used by the "What changed?" panel; answers come from the index)
+
+```powershell
+.\scripts\windows\postgres.ps1 up
+.\scripts\windows\rami.ps1 init-db
+.\scripts\windows\rami.ps1 amendment-dates --part 1026
+.\scripts\windows\rami.ps1 fr-fetch --part 1026
+.\scripts\windows\rami.ps1 fetch-planned --part 1026 --start 2022-01-01 --end 2026-09-01 --max 6
+.\scripts\windows\rami.ps1 rebuild --part 1026
+```
+
+Brian's index covers parts 1002, 1005, 1024 and 1026 from 2021-01-01. Ask Rami which parts and dates he loaded so your database matches it.
+
+**3. Start the API**
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
+```
+
+Open http://localhost:8000/api/v1/health. It should show `"engine":"pipeline"`. API docs: http://localhost:8000/docs. After editing `.env`, restart the API (`--reload` does not watch `.env`).
+
+**4. Start the UI**
+
+```powershell
+cd frontend
+npm install
+npm start
+```
+
+Open http://localhost:3000. Without Node: `docker compose up --build frontend`.
+
+**Everything in Docker:** stop the standalone database first (`.\scripts\windows\postgres.ps1 down`), then `docker compose up --build`. The backend reads your `.env` and mounts `.\data`.
+
+**Tests:** `.\.venv\Scripts\python.exe -m pytest -q`
+
+**Troubleshooting**
+
+| Symptom | Cause |
+|---|---|
+| `/health` shows `"engine":"stub"` | Index file or key missing. The API terminal prints why (`Using the stub engine instead of copilot_ai: ...`). |
+| Answer shows `LLM_ERROR` / HTTP 429 | Gemini quota used up. Wait, set `LLM_MODEL=gemini-3.1-flash-lite`, or use another key. Restart the API after editing `.env`. |
+| "What changed?" shows a coverage error | The section is outside the local database range. |
+| `running scripts is disabled` | Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal. |
