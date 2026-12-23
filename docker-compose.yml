@@ -16,6 +16,11 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    # LLM_API_KEY and the other engine settings come from your local .env (never committed);
+    # the two values below override the localhost ones in that file.
+    env_file:
+      - path: .env
+        required: false
     environment:
       COPILOT_DB_URL: postgresql://copilot:copilot@db:5432/copilot
       COPILOT_CORS_ORIGINS: http://localhost:3000
@@ -28,6 +33,8 @@ services:
       - ./backend:/srv/backend
       - ./copilot_data:/srv/copilot_data
       - ./copilot_shared:/srv/copilot_shared
+      - ./copilot_ai:/srv/copilot_ai
+      - ./data:/srv/data          # index.sqlite lives here (not in Git)
 
   frontend:
     build:

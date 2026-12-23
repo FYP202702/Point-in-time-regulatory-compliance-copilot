@@ -44,7 +44,7 @@ export default function App() {
           />
         </label>
         <button type="submit" disabled={loading || !coverage} style={{ padding: "0.5rem 1rem" }}>
-          {loading ? "Asking…" : "Ask"}
+          {loading ? "Asking… (can take a few seconds)" : "Ask"}
         </button>
       </form>
 
@@ -57,6 +57,13 @@ export default function App() {
 
       {result && (
         <>
+          {result.status === "error" && <p style={{ color: "#b91c1c" }}>{result.summary}</p>}
+          {result.sub_answers.length > 1 && (
+            <div style={{ background: "#f3f4f6", borderRadius: 6, padding: "1rem", marginBottom: "1rem", whiteSpace: "pre-wrap" }}>
+              <strong>Summary</strong>
+              <p style={{ margin: "0.5rem 0 0 0" }}>{result.summary}</p>
+            </div>
+          )}
           {result.sub_answers.map((s, i) => <AnswerCard key={i} sub={s} coverage={coverage} />)}
           <p style={{ fontSize: "0.8rem", color: "#666" }}>{result.disclaimer}</p>
         </>
