@@ -1,7 +1,7 @@
 """API tests. Uses Rami's fictitious Part 9001 (never show it to users).
 Needs: pip install -r requirements.txt -r backend/requirements.txt"""
 import re
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -138,6 +138,35 @@ def test_admin_snapshot_retire_and_restore(client):
     assert row["status"] == "retired"
     restored = client.post("/api/v1/admin/snapshots/restore", json={"snapshot_id": snapshot_id})
     assert restored.status_code == 200
+
+
+def test_admin_snapshot_controls_validate_configured_part_and_dates(client):
+    snapshots = client.get("/api/v1/admin/snapshots", params={"part": "9001", "active_only": "true"}).json()["snapshots"]
+    assert snapshots and all(snapshot["status"] == "active" for snapshot in snapshots)
+
+    planned = client.post("/api/v1/admin/snapshots/plan", json={
+        "part": "9001", "start": "2020-01-01", "end": "2026-09-01", "max_dates": 5,
+    })
+    assert planned.status_code == 200
+    planned_dates = planned.json()["dates"]
+    assert planned_dates[0] == "2020-01-01" and planned_dates[-1] == "2026-09-01"
+    assert len(planned_dates) <= 5 and planned_dates == sorted(set(planned_dates))
+
+    bad_part = client.post("/api/v1/admin/snapshots/plan", json={
+        "part": "1005", "start": "2021-01-01", "end": "2025-01-01",
+    })
+    assert bad_part.status_code == 422
+
+    reversed_range = client.post("/api/v1/admin/snapshots/plan", json={
+        "part": "9001", "start": "2025-01-01", "end": "2021-01-01",
+    })
+    assert reversed_range.status_code == 422
+
+    future = (date.today() + timedelta(days=1)).isoformat()
+    future_date = client.post("/api/v1/admin/snapshots/fetch", json={
+        "part": "9001", "dates": [future],
+    })
+    assert future_date.status_code == 422
 
 
 # ---------------------------------------------------------------- Brian's real pipeline
