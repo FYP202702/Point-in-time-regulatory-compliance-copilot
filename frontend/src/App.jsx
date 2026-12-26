@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { askQuestion, getCoverage } from "./api";
 import AnswerCard from "./AnswerCard";
+import AdminPanel from "./AdminPanel";
 
 export default function App() {
+  const [view, setView] = useState("ask");
   const [coverage, setCoverage] = useState(null);
   const [question, setQuestion] = useState("");
   const [asOf, setAsOf] = useState("");
@@ -27,6 +29,17 @@ export default function App() {
   return (
     <div style={{ padding: "2rem", maxWidth: 820, margin: "0 auto", fontFamily: "system-ui" }}>
       <h1>Compliance Copilot</h1>
+      <nav style={{ display: "flex", gap: "0.5rem", marginBottom: "1.5rem" }}>
+        <button type="button" style={{ padding: "0.4rem 0.75rem", fontWeight: view === "ask" ? "bold" : "normal" }} onClick={() => setView("ask")}>
+          Ask
+        </button>
+        <button type="button" style={{ padding: "0.4rem 0.75rem", fontWeight: view === "admin" ? "bold" : "normal" }} onClick={() => setView("admin")}>
+          Administration
+        </button>
+      </nav>
+
+      {view === "admin" ? <AdminPanel /> : (
+        <>
       <p>Ask what the rule said on a given date. Pick the date the practice happened, not today's date.</p>
 
       <form onSubmit={submit} style={{ display: "flex", gap: "1rem", marginBottom: "1rem", flexWrap: "wrap" }}>
@@ -66,6 +79,8 @@ export default function App() {
           )}
           {result.sub_answers.map((s, i) => <AnswerCard key={i} sub={s} coverage={coverage} />)}
           <p style={{ fontSize: "0.8rem", color: "#666" }}>{result.disclaimer}</p>
+        </>
+      )}
         </>
       )}
     </div>

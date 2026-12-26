@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field
 from copilot_data.config import DataSettings
 from copilot_data.db import connect
 from copilot_data.diff import diff_section
+from copilot_data.alerts import add_watch, list_alerts, list_watches, mark_seen, remove_watch
+from copilot_data.snapshot_manager import SnapshotManager
 from copilot_data.store import Store
 from copilot_shared.contract import is_in_force
 from copilot_shared.envfile import load_dotenv
@@ -47,6 +49,10 @@ def store() -> Store:
 @lru_cache
 def engine():
     return build_engine(store(), settings().parts)
+
+
+def snapshot_manager() -> SnapshotManager:
+    return SnapshotManager(store(), settings=DataSettings())
 
 
 def _coverage() -> tuple[date, date]:
@@ -112,6 +118,41 @@ class AskResponse(BaseModel):
     summary: str
     disclaimer: str
     sub_answers: list[SubAnswer]
+
+
+class PartRequest(BaseModel):
+    part: str = Field(pattern=r"^\d{4}$")
+
+
+class PlanRequest(BaseModel):
+    part: str = Field(pattern=r"^\d{4}$")
+    start: date
+    end: date
+    max_dates: int = Field(default=12, ge=2, le=50)
+
+
+class FetchRequest(BaseModel):
+    part: str = Field(pattern=r"^\d{4}$")
+    dates: list[date] = Field(min_length=1, max_length=50)
+
+
+class SnapshotActionRequest(BaseModel):
+    snapshot_id: str = Field(min_length=3, max_length=100)
+    reason: str | None = Field(default=None, max_length=500)
+
+
+class WatchRequest(BaseModel):
+    section_id: str = Field(min_length=3, max_length=30)
+    label: str | None = Field(default=None, max_length=200)
+    created_by: str | None = Field(default=None, max_length=100)
+
+
+class WatchRemoveRequest(BaseModel):
+    watch_id: str = Field(min_length=3, max_length=100)
+
+
+class AlertSeenRequest(BaseModel):
+    alert_id: str = Field(min_length=3, max_length=100)
 
 
 # ---------------------------------------------------------------- endpoints
@@ -187,3 +228,160 @@ def diff(section_id: str, date_a: date, date_b: date):
     _check_store_date(date_a)
     _check_store_date(date_b)
     return diff_section(store(), section_id, date_a, date_b).to_dict()
+
+
+# ---------------------------------------------------------------- admin endpoints
+@app.get("/api/v1/admin/overview")
+def admin_overview():
+    lo, hi = store().coverage()
+    mgr = snapshot_manager()
+    return {
+        "parts": list(settings().parts),
+        "coverage": {"start": lo.isoformat() if lo else None, "end": hi.isoformat() if hi else None},
+        "counts": store().counts(),
+        "storage": mgr.storage_report(),
+        "runs": store().runs(20),
+    }
+
+
+@app.get("/api/v1/admin/snapshots")
+def admin_snapshots(part: str | None = None):
+    return {"snapshots": store().list_snapshots(part)}
+
+
+@app.get("/api/v1/admin/sections")
+def admin_sections(part: str):
+    return {"section_ids": store().section_ids(part)}
+
+
+@app.post("/api/v1/admin/snapshots/amendment-dates")
+def admin_refresh_amendment_dates(req: PartRequest):
+    try:
+        n = snapshot_manager().refresh_amendment_dates(req.part)
+        return {"rows": n, "distinct_dates": len(store().distinct_amendment_dates(req.part))}
+    except Exception as exc:
+        raise HTTPException(502, f"Could not refresh amendment dates: {type(exc).__name__}: {exc}") from exc
+
+
+@app.post("/api/v1/admin/snapshots/federal-register")
+def admin_fetch_federal_register(req: PartRequest):
+    try:
+        n = snapshot_manager().fetch_federal_register(req.part)
+        return {"documents": n}
+    except Exception as exc:
+        raise HTTPException(502, f"Could not fetch Federal Register documents: {type(exc).__name__}: {exc}") from exc
+
+
+@app.post("/api/v1/admin/snapshots/plan")
+def admin_plan_snapshots(req: PlanRequest):
+    if req.start > req.end:
+        raise HTTPException(422, "start must not be after end")
+    mgr = snapshot_manager()
+    return {
+        "dates": [
+            d.isoformat()
+            for d in mgr.plan_dates(req.part, req.start, req.end, req.max_dates)
+        ]
+    }
+
+
+@app.post("/api/v1/admin/snapshots/fetch")
+def admin_fetch_snapshots(req: FetchRequest):
+    mgr = snapshot_manager()
+    results = []
+    for snapshot_date in sorted(set(req.dates)):
+        try:
+            results.append(mgr.fetch_snapshot(req.part, snapshot_date))
+        except Exception as exc:
+            raise HTTPException(502, f"Could not fetch {snapshot_date}: {type(exc).__name__}: {exc}") from exc
+    return {"snapshots": results}
+
+
+@app.post("/api/v1/admin/snapshots/fetch-planned")
+def admin_fetch_planned(req: PlanRequest):
+    if req.start > req.end:
+        raise HTTPException(422, "start must not be after end")
+    try:
+        return {
+            "snapshots": snapshot_manager().fetch_planned(
+                req.part, req.start, req.end, req.max_dates
+            )
+        }
+    except Exception as exc:
+        raise HTTPException(502, f"Could not fetch planned snapshots: {type(exc).__name__}: {exc}") from exc
+
+
+@app.post("/api/v1/admin/snapshots/rebuild")
+def admin_rebuild(req: PartRequest):
+    try:
+        result = snapshot_manager().rebuild(req.part)
+        return {
+            "versions": result.n_versions,
+            "added": len(result.changes.added),
+            "removed": len(result.changes.removed),
+            "changed": len(result.changes.changed),
+            "links": result.link_stats,
+            "alerts": len(result.alerts_created),
+            "warnings": result.warnings,
+        }
+    except Exception as exc:
+        raise HTTPException(502, f"Could not rebuild {req.part}: {type(exc).__name__}: {exc}") from exc
+
+
+@app.post("/api/v1/admin/snapshots/retire")
+def admin_retire_snapshot(req: SnapshotActionRequest):
+    if not req.reason:
+        raise HTTPException(422, "reason is required")
+    try:
+        result = snapshot_manager().retire_snapshot(req.snapshot_id, req.reason)
+        return {
+            "versions": result.n_versions,
+            "added": len(result.changes.added),
+            "removed": len(result.changes.removed),
+            "warnings": result.warnings,
+        }
+    except KeyError as exc:
+        raise HTTPException(404, f"Unknown snapshot: {req.snapshot_id}") from exc
+    except Exception as exc:
+        raise HTTPException(502, f"Could not retire snapshot: {type(exc).__name__}: {exc}") from exc
+
+
+@app.post("/api/v1/admin/snapshots/restore")
+def admin_restore_snapshot(req: SnapshotActionRequest):
+    try:
+        result = snapshot_manager().restore_snapshot(req.snapshot_id)
+        return {
+            "versions": result.n_versions,
+            "added": len(result.changes.added),
+            "warnings": result.warnings,
+        }
+    except KeyError as exc:
+        raise HTTPException(404, f"Unknown snapshot: {req.snapshot_id}") from exc
+    except Exception as exc:
+        raise HTTPException(502, f"Could not restore snapshot: {type(exc).__name__}: {exc}") from exc
+
+
+@app.get("/api/v1/admin/watches")
+def admin_watches():
+    return {"watches": list_watches(store())}
+
+
+@app.post("/api/v1/admin/watches")
+def admin_add_watch(req: WatchRequest):
+    watch_id = add_watch(store(), req.section_id, req.label, req.created_by)
+    return {"watch_id": watch_id}
+
+
+@app.post("/api/v1/admin/watches/remove")
+def admin_remove_watch(req: WatchRemoveRequest):
+    return {"removed": remove_watch(store(), req.watch_id)}
+
+
+@app.get("/api/v1/admin/alerts")
+def admin_alerts(unseen: bool = False):
+    return {"alerts": list_alerts(store(), unseen)}
+
+
+@app.post("/api/v1/admin/alerts/seen")
+def admin_mark_alert_seen(req: AlertSeenRequest):
+    return {"updated": mark_seen(store(), req.alert_id)}

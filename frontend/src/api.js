@@ -19,3 +19,78 @@ export const askQuestion = (question, asOf) =>
   });
 export const getDiff = (sectionId, a, b) =>
   call(`/diff?section_id=${encodeURIComponent(sectionId)}&date_a=${a}&date_b=${b}`);
+
+export const getAdminOverview = () => call("/admin/overview");
+export const getAdminSnapshots = (part) =>
+  call(`/admin/snapshots${part ? `?part=${encodeURIComponent(part)}` : ""}`);
+export const getAdminSections = (part) =>
+  call(`/admin/sections?part=${encodeURIComponent(part)}`);
+export const refreshAmendmentDates = (part) =>
+  call("/admin/snapshots/amendment-dates", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ part }),
+  });
+export const fetchFederalRegister = (part) =>
+  call("/admin/snapshots/federal-register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ part }),
+  });
+export const planSnapshots = (part, start, end, maxDates = 12) =>
+  call("/admin/snapshots/plan", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ part, start, end, max_dates: maxDates }),
+  });
+export const fetchSnapshots = (part, dates) =>
+  call("/admin/snapshots/fetch", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ part, dates }),
+  });
+export const fetchPlannedSnapshots = (part, start, end, maxDates = 12) =>
+  call("/admin/snapshots/fetch-planned", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ part, start, end, max_dates: maxDates }),
+  });
+export const rebuildSnapshots = (part) =>
+  call("/admin/snapshots/rebuild", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ part }),
+  });
+export const retireSnapshot = (snapshotId, reason) =>
+  call("/admin/snapshots/retire", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ snapshot_id: snapshotId, reason }),
+  });
+export const restoreSnapshot = (snapshotId) =>
+  call("/admin/snapshots/restore", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ snapshot_id: snapshotId }),
+  });
+export const getAdminWatches = () => call("/admin/watches");
+export const addAdminWatch = (sectionId, label, createdBy) =>
+  call("/admin/watches", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ section_id: sectionId, label: label || null, created_by: createdBy || null }),
+  });
+export const removeAdminWatch = (watchId) =>
+  call("/admin/watches/remove", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ watch_id: watchId }),
+  });
+export const getAdminAlerts = (unseen = false) =>
+  call(`/admin/alerts${unseen ? "?unseen=true" : ""}`);
+export const markAdminAlertSeen = (alertId) =>
+  call("/admin/alerts/seen", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ alert_id: alertId }),
+  });
