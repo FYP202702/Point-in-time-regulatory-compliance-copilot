@@ -164,6 +164,15 @@ snapshot data.
 
 **Tests:** `.\.venv\Scripts\python.exe -m pytest -q`
 
+Frontend tests run with:
+
+```bash
+cd frontend
+npm install
+npm run test:ci
+npm run build
+```
+
 **Troubleshooting**
 
 | Symptom | Cause |
