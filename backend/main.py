@@ -7,7 +7,7 @@ import os
 from datetime import date
 from functools import lru_cache
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -22,11 +22,12 @@ from copilot_data.delivery import (
     retry_delivery,
 )
 from copilot_data.snapshot_manager import SnapshotManager
-from copilot_data.store import Store
+from copilot_data.store import Store, now_iso
 from copilot_shared.contract import is_in_force
 from copilot_shared.envfile import load_dotenv
 
 from .engine import DEFAULT_DISCLAIMER, build_engine
+from .auth import AuthSettings, authenticate, ensure_schema, get_user, password_hash, require_role, verify_token
 
 load_dotenv()   # same .env the CLI reads; real environment variables still win
 
@@ -49,6 +50,7 @@ def settings() -> DataSettings:
 def store() -> Store:
     s = Store(connect(settings().db_url))
     s.init_schema()
+    ensure_schema(s, AuthSettings.from_env())
     return s
 
 
@@ -170,20 +172,32 @@ class DeliveryRetryRequest(BaseModel):
     delivery_id: str = Field(min_length=3, max_length=100)
 
 
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=1, max_length=500)
+
+
+class UserRequest(BaseModel):
+    username: str = Field(min_length=1, max_length=100)
+    password: str | None = Field(default=None, min_length=8, max_length=500)
+    role: str
+    active: bool = True
+
+
 # ---------------------------------------------------------------- endpoints
 @app.get("/api/v1/health")
 def health():
     return {"status": "ok", "db": store().db.ping(), "engine": engine().name}
 
 
-@app.get("/api/v1/coverage")
+@app.get("/api/v1/coverage", dependencies=[require_role("viewer")])
 def coverage():
     lo, hi = _coverage()
     d_lo, d_hi = store().coverage()
     return {"start": lo, "end": hi, "parts": engine().parts(), "diff_start": d_lo, "diff_end": d_hi}
 
 
-@app.post("/api/v1/ask", response_model=AskResponse)
+@app.post("/api/v1/ask", response_model=AskResponse, dependencies=[require_role("viewer")])
 def ask(req: AskRequest):
     _, hi = _coverage()
     on = req.as_of or hi
@@ -210,7 +224,7 @@ def ask(req: AskRequest):
                        sub_answers=subs)
 
 
-@app.get("/api/v1/sections")
+@app.get("/api/v1/sections", dependencies=[require_role("viewer")])
 def list_sections(part: str, as_of: date | None = None):
     _, hi = store().coverage()
     on = as_of or hi
@@ -219,7 +233,7 @@ def list_sections(part: str, as_of: date | None = None):
             for v in store().versions_at(part, on)]
 
 
-@app.get("/api/v1/sections/{section_id}")
+@app.get("/api/v1/sections/{section_id}", dependencies=[require_role("viewer")])
 def get_section(section_id: str, as_of: date | None = None):
     _, hi = store().coverage()
     on = as_of or hi
@@ -230,7 +244,7 @@ def get_section(section_id: str, as_of: date | None = None):
     return {**v.to_dict(), "amendments": store().amendments_for_version(v.version_id)}
 
 
-@app.get("/api/v1/sections/{section_id}/history")
+@app.get("/api/v1/sections/{section_id}/history", dependencies=[require_role("viewer")])
 def section_history(section_id: str):
     hist = store().section_history(section_id)
     if not hist:
@@ -238,15 +252,90 @@ def section_history(section_id: str):
     return [{**v.to_dict(), "amendments": store().amendments_for_version(v.version_id)} for v in hist]
 
 
-@app.get("/api/v1/diff")
+@app.get("/api/v1/diff", dependencies=[require_role("viewer")])
 def diff(section_id: str, date_a: date, date_b: date):
     _check_store_date(date_a)
     _check_store_date(date_b)
     return diff_section(store(), section_id, date_a, date_b).to_dict()
 
 
+# ---------------------------------------------------------------- authentication
+@app.get("/api/v1/auth/status")
+def auth_status():
+    auth = AuthSettings.from_env()
+    return {"enabled": auth.enabled, "roles": ["viewer", "analyst", "admin"]}
+
+
+@app.post("/api/v1/auth/login")
+def auth_login(req: LoginRequest):
+    auth = AuthSettings.from_env()
+    if not auth.enabled:
+        raise HTTPException(404, "Authentication is disabled")
+    if not auth.secret:
+        raise HTTPException(503, "COPILOT_AUTH_SECRET is not configured")
+    token = authenticate(store(), auth, req.username, req.password)
+    payload = verify_token(auth, token)
+    return {"access_token": token, "token_type": "bearer", "username": payload["sub"], "role": payload["role"]}
+
+
+@app.get("/api/v1/auth/me")
+def auth_me(request: Request):
+    auth = AuthSettings.from_env()
+    if not auth.enabled:
+        return {"username": "anonymous", "role": "admin", "authenticated": False}
+    authorization = request.headers.get("Authorization", "")
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(401, "Authentication required")
+    payload = verify_token(auth, authorization[7:].strip())
+    ensure_schema(store(), auth)
+    user = get_user(store(), payload["sub"])
+    if not user or not user["active"]:
+        raise HTTPException(401, "Account is unavailable")
+    return {**user, "authenticated": True}
+
+
+@app.get("/api/v1/admin/users", dependencies=[require_role("admin")])
+def admin_users():
+    return {
+        "users": store().db.query(
+            "SELECT username, role, active, created_at, updated_at FROM users ORDER BY username"
+        )
+    }
+
+
+@app.post("/api/v1/admin/users", dependencies=[require_role("admin")])
+def admin_upsert_user(req: UserRequest):
+    if req.role not in {"viewer", "analyst", "admin"}:
+        raise HTTPException(422, "role must be viewer, analyst, or admin")
+    username = req.username.strip().lower()
+    if not username:
+        raise HTTPException(422, "username is required")
+    existing = store().db.one("SELECT username FROM users WHERE username = ?", (username,))
+    now = now_iso()
+    if existing:
+        if req.password:
+            store().db.execute(
+                "UPDATE users SET password_hash=?, role=?, active=?, updated_at=? WHERE username=?",
+                (password_hash(req.password), req.role, int(req.active), now, username),
+            )
+        else:
+            store().db.execute(
+                "UPDATE users SET role=?, active=?, updated_at=? WHERE username=?",
+                (req.role, int(req.active), now, username),
+            )
+    else:
+        if not req.password:
+            raise HTTPException(422, "password is required for a new user")
+        store().db.execute(
+            "INSERT INTO users(username, password_hash, role, active, created_at, updated_at)"
+            " VALUES (?,?,?,?,?,?)",
+            (username, password_hash(req.password), req.role, int(req.active), now, now),
+        )
+    return {"username": username, "role": req.role, "active": req.active}
+
+
 # ---------------------------------------------------------------- admin endpoints
-@app.get("/api/v1/admin/overview")
+@app.get("/api/v1/admin/overview", dependencies=[require_role("analyst")])
 def admin_overview():
     lo, hi = store().coverage()
     mgr = snapshot_manager()
@@ -259,17 +348,17 @@ def admin_overview():
     }
 
 
-@app.get("/api/v1/admin/snapshots")
+@app.get("/api/v1/admin/snapshots", dependencies=[require_role("analyst")])
 def admin_snapshots(part: str | None = None):
     return {"snapshots": store().list_snapshots(part)}
 
 
-@app.get("/api/v1/admin/sections")
+@app.get("/api/v1/admin/sections", dependencies=[require_role("analyst")])
 def admin_sections(part: str):
     return {"section_ids": store().section_ids(part)}
 
 
-@app.post("/api/v1/admin/snapshots/amendment-dates")
+@app.post("/api/v1/admin/snapshots/amendment-dates", dependencies=[require_role("admin")])
 def admin_refresh_amendment_dates(req: PartRequest):
     try:
         n = snapshot_manager().refresh_amendment_dates(req.part)
@@ -278,7 +367,7 @@ def admin_refresh_amendment_dates(req: PartRequest):
         raise HTTPException(502, f"Could not refresh amendment dates: {type(exc).__name__}: {exc}") from exc
 
 
-@app.post("/api/v1/admin/snapshots/federal-register")
+@app.post("/api/v1/admin/snapshots/federal-register", dependencies=[require_role("admin")])
 def admin_fetch_federal_register(req: PartRequest):
     try:
         n = snapshot_manager().fetch_federal_register(req.part)
@@ -287,7 +376,7 @@ def admin_fetch_federal_register(req: PartRequest):
         raise HTTPException(502, f"Could not fetch Federal Register documents: {type(exc).__name__}: {exc}") from exc
 
 
-@app.post("/api/v1/admin/snapshots/plan")
+@app.post("/api/v1/admin/snapshots/plan", dependencies=[require_role("analyst")])
 def admin_plan_snapshots(req: PlanRequest):
     if req.start > req.end:
         raise HTTPException(422, "start must not be after end")
@@ -300,7 +389,7 @@ def admin_plan_snapshots(req: PlanRequest):
     }
 
 
-@app.post("/api/v1/admin/snapshots/fetch")
+@app.post("/api/v1/admin/snapshots/fetch", dependencies=[require_role("admin")])
 def admin_fetch_snapshots(req: FetchRequest):
     mgr = snapshot_manager()
     results = []
@@ -312,7 +401,7 @@ def admin_fetch_snapshots(req: FetchRequest):
     return {"snapshots": results}
 
 
-@app.post("/api/v1/admin/snapshots/fetch-planned")
+@app.post("/api/v1/admin/snapshots/fetch-planned", dependencies=[require_role("admin")])
 def admin_fetch_planned(req: PlanRequest):
     if req.start > req.end:
         raise HTTPException(422, "start must not be after end")
@@ -326,7 +415,7 @@ def admin_fetch_planned(req: PlanRequest):
         raise HTTPException(502, f"Could not fetch planned snapshots: {type(exc).__name__}: {exc}") from exc
 
 
-@app.post("/api/v1/admin/snapshots/rebuild")
+@app.post("/api/v1/admin/snapshots/rebuild", dependencies=[require_role("admin")])
 def admin_rebuild(req: PartRequest):
     try:
         result = snapshot_manager().rebuild(req.part)
@@ -344,7 +433,7 @@ def admin_rebuild(req: PartRequest):
         raise HTTPException(502, f"Could not rebuild {req.part}: {type(exc).__name__}: {exc}") from exc
 
 
-@app.post("/api/v1/admin/snapshots/retire")
+@app.post("/api/v1/admin/snapshots/retire", dependencies=[require_role("admin")])
 def admin_retire_snapshot(req: SnapshotActionRequest):
     if not req.reason:
         raise HTTPException(422, "reason is required")
@@ -362,7 +451,7 @@ def admin_retire_snapshot(req: SnapshotActionRequest):
         raise HTTPException(502, f"Could not retire snapshot: {type(exc).__name__}: {exc}") from exc
 
 
-@app.post("/api/v1/admin/snapshots/restore")
+@app.post("/api/v1/admin/snapshots/restore", dependencies=[require_role("admin")])
 def admin_restore_snapshot(req: SnapshotActionRequest):
     try:
         result = snapshot_manager().restore_snapshot(req.snapshot_id)
@@ -377,39 +466,39 @@ def admin_restore_snapshot(req: SnapshotActionRequest):
         raise HTTPException(502, f"Could not restore snapshot: {type(exc).__name__}: {exc}") from exc
 
 
-@app.get("/api/v1/admin/watches")
+@app.get("/api/v1/admin/watches", dependencies=[require_role("analyst")])
 def admin_watches():
     return {"watches": list_watches(store())}
 
 
-@app.post("/api/v1/admin/watches")
+@app.post("/api/v1/admin/watches", dependencies=[require_role("admin")])
 def admin_add_watch(req: WatchRequest):
     targets = [{"channel": "email", "destination": email} for email in req.email_recipients]
     watch_id = add_watch(store(), req.section_id, req.label, req.created_by, targets)
     return {"watch_id": watch_id}
 
 
-@app.post("/api/v1/admin/watches/remove")
+@app.post("/api/v1/admin/watches/remove", dependencies=[require_role("admin")])
 def admin_remove_watch(req: WatchRemoveRequest):
     return {"removed": remove_watch(store(), req.watch_id)}
 
 
-@app.get("/api/v1/admin/alerts")
+@app.get("/api/v1/admin/alerts", dependencies=[require_role("analyst")])
 def admin_alerts(unseen: bool = False):
     return {"alerts": list_alerts(store(), unseen)}
 
 
-@app.post("/api/v1/admin/alerts/seen")
+@app.post("/api/v1/admin/alerts/seen", dependencies=[require_role("analyst")])
 def admin_mark_alert_seen(req: AlertSeenRequest):
     return {"updated": mark_seen(store(), req.alert_id)}
 
 
-@app.get("/api/v1/admin/alerts/delivery-status")
+@app.get("/api/v1/admin/alerts/delivery-status", dependencies=[require_role("analyst")])
 def admin_alert_delivery_status():
     return delivery_status(store())
 
 
-@app.post("/api/v1/admin/alerts/deliver")
+@app.post("/api/v1/admin/alerts/deliver", dependencies=[require_role("admin")])
 def admin_deliver_alerts(req: AlertDeliveryRequest):
     s = settings()
     if req.alert_id:
@@ -419,7 +508,7 @@ def admin_deliver_alerts(req: AlertDeliveryRequest):
     return {"queued": queued, "delivery": deliver_pending_alerts(store(), s), "status": delivery_status(store())}
 
 
-@app.post("/api/v1/admin/alerts/delivery-retry")
+@app.post("/api/v1/admin/alerts/delivery-retry", dependencies=[require_role("admin")])
 def admin_retry_alert_delivery(req: DeliveryRetryRequest):
     retried = retry_delivery(store(), req.delivery_id)
     if not retried:

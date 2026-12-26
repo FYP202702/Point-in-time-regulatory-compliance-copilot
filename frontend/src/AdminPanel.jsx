@@ -7,6 +7,7 @@ import {
   deliverAdminAlerts,
   getAlertDeliveryStatus,
   getAdminAlerts,
+  getAdminUsers,
   getAdminOverview,
   getAdminSnapshots,
   getAdminSections,
@@ -20,12 +21,13 @@ import {
   restoreSnapshot,
   retireSnapshot,
   retryAdminAlertDelivery,
+  upsertAdminUser,
 } from "./api";
 
 const card = { border: "1px solid #ccc", borderRadius: 6, padding: "1rem", marginBottom: "1rem" };
 const button = { padding: "0.4rem 0.75rem" };
 
-export default function AdminPanel() {
+export default function AdminPanel({ role = "admin" }) {
   const [overview, setOverview] = useState(null);
   const [part, setPart] = useState("1026");
   const [tab, setTab] = useState("snapshots");
@@ -33,6 +35,10 @@ export default function AdminPanel() {
   const [watches, setWatches] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [deliveryStatus, setDeliveryStatus] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [userName, setUserName] = useState("");
+  const [userPassword, setUserPassword] = useState("");
+  const [userRole, setUserRole] = useState("viewer");
   const [sectionIds, setSectionIds] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -70,6 +76,10 @@ export default function AdminPanel() {
       setAlerts(a.alerts);
       setSectionIds(ids.section_ids);
       setDeliveryStatus(ds);
+      if (role === "admin") {
+        const u = await getAdminUsers();
+        setUsers(u.users);
+      }
     } catch (e) {
       setError(e.message);
     }
@@ -118,7 +128,7 @@ export default function AdminPanel() {
         <input value={part} onChange={(e) => setPart(e.target.value)} pattern="[0-9]{4}" style={{ padding: "0.4rem" }} />
       </label>
       <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
-        {["snapshots", "watches", "alerts", "diff"].map((name) => (
+        {["snapshots", "watches", "alerts", "diff", ...(role === "admin" ? ["users"] : [])].map((name) => (
           <button key={name} type="button" style={{ ...button, fontWeight: tab === name ? "bold" : "normal" }} onClick={() => setTab(name)}>
             {name[0].toUpperCase() + name.slice(1)}
           </button>
@@ -239,6 +249,32 @@ export default function AdminPanel() {
                   <button disabled={busy} style={button} onClick={() => run("Mark seen", () => markAdminAlertSeen(a.alert_id))}>Mark seen</button>
                 )}
               </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "users" && role === "admin" && (
+        <div style={card}>
+          <strong>User accounts</strong>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
+            <input value={userName} onChange={(e) => setUserName(e.target.value)} placeholder="Username" />
+            <input type="password" value={userPassword} onChange={(e) => setUserPassword(e.target.value)} placeholder="Password (8+ chars)" />
+            <select value={userRole} onChange={(e) => setUserRole(e.target.value)}>
+              <option value="viewer">viewer</option>
+              <option value="analyst">analyst</option>
+              <option value="admin">admin</option>
+            </select>
+            <button disabled={busy || !userName || (userPassword && userPassword.length < 8)} style={button} onClick={() => run("Save user", () => upsertAdminUser(userName, userPassword, userRole, true))}>Create / update</button>
+          </div>
+          {users.map((u) => (
+            <div key={u.username} style={{ borderTop: "1px solid #eee", padding: "0.75rem 0", display: "flex", justifyContent: "space-between" }}>
+              <div><strong>{u.username}</strong> · {u.role} · {u.active ? "active" : "disabled"}</div>
+              {u.active ? (
+                <button disabled={busy} style={button} onClick={() => run("Disable user", () => upsertAdminUser(u.username, null, u.role, false))}>Disable</button>
+              ) : (
+                <button disabled={busy} style={button} onClick={() => run("Enable user", () => upsertAdminUser(u.username, null, u.role, true))}>Enable</button>
+              )}
             </div>
           ))}
         </div>

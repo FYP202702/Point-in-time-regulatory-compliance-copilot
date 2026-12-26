@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { askQuestion, getCoverage } from "./api";
+import { askQuestion, getCoverage, getAuthStatus, getAuthMe, login as loginApi } from "./api";
 import AnswerCard from "./AnswerCard";
 import AdminPanel from "./AdminPanel";
 
 export default function App() {
   const [view, setView] = useState("ask");
+  const [authStatus, setAuthStatus] = useState(null);
+  const [authUser, setAuthUser] = useState(null);
+  const [loginUsername, setLoginUsername] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [coverage, setCoverage] = useState(null);
   const [question, setQuestion] = useState("");
   const [asOf, setAsOf] = useState("");
@@ -16,7 +20,31 @@ export default function App() {
     getCoverage()
       .then((c) => { setCoverage(c); setAsOf(c.end); })
       .catch((e) => setError(e.message));
+    getAuthStatus().then(setAuthStatus).catch(() => setAuthStatus({ enabled: false }));
+    getAuthMe().then(setAuthUser).catch(() => setAuthUser(null));
   }, []);
+
+  const submitLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true); setError("");
+    try {
+      const session = await loginApi(loginUsername, loginPassword);
+      localStorage.setItem("copilot_auth_token", session.access_token);
+      const me = await getAuthMe();
+      setAuthUser(me);
+      setLoginPassword("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const logout = () => {
+    localStorage.removeItem("copilot_auth_token");
+    setAuthUser(null);
+    setView("ask");
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -29,16 +57,34 @@ export default function App() {
   return (
     <div style={{ padding: "2rem", maxWidth: 820, margin: "0 auto", fontFamily: "system-ui" }}>
       <h1>Compliance Copilot</h1>
+      {authStatus?.enabled && (
+        <div style={{ marginBottom: "1rem" }}>
+          {authUser?.authenticated ? (
+            <div>
+              Signed in as <strong>{authUser.username}</strong> ({authUser.role})
+              <button type="button" style={{ marginLeft: "0.75rem", padding: "0.35rem 0.75rem" }} onClick={logout}>Sign out</button>
+            </div>
+          ) : (
+            <form onSubmit={submitLogin} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              <input value={loginUsername} onChange={(e) => setLoginUsername(e.target.value)} placeholder="Username" autoComplete="username" required />
+              <input type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="Password" autoComplete="current-password" required />
+              <button type="submit" disabled={loading}>Sign in</button>
+            </form>
+          )}
+        </div>
+      )}
       <nav style={{ display: "flex", gap: "0.5rem", marginBottom: "1.5rem" }}>
         <button type="button" style={{ padding: "0.4rem 0.75rem", fontWeight: view === "ask" ? "bold" : "normal" }} onClick={() => setView("ask")}>
           Ask
         </button>
-        <button type="button" style={{ padding: "0.4rem 0.75rem", fontWeight: view === "admin" ? "bold" : "normal" }} onClick={() => setView("admin")}>
-          Administration
-        </button>
+        {(!authStatus?.enabled || ["analyst", "admin"].includes(authUser?.role)) && (
+          <button type="button" style={{ padding: "0.4rem 0.75rem", fontWeight: view === "admin" ? "bold" : "normal" }} onClick={() => setView("admin")}>
+            Administration
+          </button>
+        )}
       </nav>
 
-      {view === "admin" ? <AdminPanel /> : (
+      {view === "admin" ? <AdminPanel role={authUser?.role || "admin"} /> : (
         <>
       <p>Ask what the rule said on a given date. Pick the date the practice happened, not today's date.</p>
 

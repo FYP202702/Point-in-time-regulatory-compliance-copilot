@@ -166,3 +166,24 @@ Open http://localhost:3000. Without Node: `docker compose up --build frontend`.
 | Answer shows `LLM_ERROR` / HTTP 429 | Gemini quota used up. Wait, set `LLM_MODEL=gemini-3.1-flash-lite`, or use another key. Restart the API after editing `.env`. |
 | "What changed?" shows a coverage error | The section is outside the local database range. |
 | `running scripts is disabled` | Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal. |
+
+## Authentication and roles
+
+Authentication is optional for local demonstrations. Enable it in `.env`:
+
+```text
+COPILOT_AUTH_ENABLED=true
+COPILOT_AUTH_SECRET=replace-with-a-long-random-secret
+COPILOT_AUTH_TOKEN_TTL=28800
+COPILOT_AUTH_BOOTSTRAP_USERNAME=admin
+COPILOT_AUTH_BOOTSTRAP_PASSWORD=replace-with-a-strong-password
+```
+
+Restart the API after changing these values. The bootstrap account is created once in the
+database if it does not already exist.
+
+Roles:
+
+- `viewer`: read-only question, section, history, and diff access.
+- `analyst`: operational read access and alert marking.
+- `admin`: snapshot and delivery operations, watch changes, and user management.

@@ -1,7 +1,11 @@
 const BASE = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
 async function call(path, options) {
-  const res = await fetch(`${BASE}/api/v1${path}`, options);
+  const token = localStorage.getItem("copilot_auth_token");
+  const headers = new Headers(options?.headers || {});
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const withAuth = options ? { ...options, headers } : { headers };
+  const res = await fetch(`${BASE}/api/v1${path}`, withAuth);
   if (!res.ok) {
     let detail = `${res.status} ${res.statusText}`;
     try { detail = (await res.json()).detail || detail; } catch (_) { /* keep default */ }
@@ -111,4 +115,20 @@ export const retryAdminAlertDelivery = (deliveryId) =>
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ delivery_id: deliveryId }),
+  });
+
+export const getAuthStatus = () => call("/auth/status");
+export const login = (username, password) =>
+  call("/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+export const getAuthMe = () => call("/auth/me");
+export const getAdminUsers = () => call("/admin/users");
+export const upsertAdminUser = (username, password, role, active) =>
+  call("/admin/users", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password: password || null, role, active }),
   });
