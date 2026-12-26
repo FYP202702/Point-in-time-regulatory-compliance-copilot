@@ -90,6 +90,50 @@ def test_diff_and_history(client):
     assert client.get("/api/v1/sections/9001.7", params={"as_of": "2025-06-01"}).status_code == 404  # removed 2024
 
 
+def test_admin_overview_snapshots_sections_and_storage(client):
+    overview = client.get("/api/v1/admin/overview")
+    assert overview.status_code == 200
+    body = overview.json()
+    assert body["parts"] == ["9001"]
+    assert body["counts"]["snapshots"] > 0
+    assert body["storage"]["raw_gzip_bytes_on_disk"] >= 0
+    snapshots = client.get("/api/v1/admin/snapshots", params={"part": "9001"}).json()["snapshots"]
+    assert snapshots
+    section_ids = client.get("/api/v1/admin/sections", params={"part": "9001"}).json()["section_ids"]
+    assert "9001.4" in section_ids
+
+
+def test_admin_watch_and_alert_workflow(client):
+    created = client.post("/api/v1/admin/watches", json={
+        "section_id": "9001.4",
+        "label": "Threshold",
+        "created_by": "admin",
+    })
+    assert created.status_code == 200
+    watch_id = created.json()["watch_id"]
+    watches = client.get("/api/v1/admin/watches").json()["watches"]
+    assert any(w["watch_id"] == watch_id for w in watches)
+    assert client.post("/api/v1/admin/watches/remove", json={"watch_id": watch_id}).json()["removed"] == 1
+    assert client.get("/api/v1/admin/watches").json()["watches"] == []
+
+    alerts = client.get("/api/v1/admin/alerts").json()["alerts"]
+    assert isinstance(alerts, list)
+
+
+def test_admin_snapshot_retire_and_restore(client):
+    snapshots = client.get("/api/v1/admin/snapshots", params={"part": "9001"}).json()["snapshots"]
+    snapshot_id = snapshots[0]["snapshot_id"]
+    retired = client.post("/api/v1/admin/snapshots/retire", json={
+        "snapshot_id": snapshot_id,
+        "reason": "Testing the admin workflow",
+    })
+    assert retired.status_code == 200
+    row = client.get("/api/v1/admin/snapshots", params={"part": "9001"}).json()["snapshots"][0]
+    assert row["status"] == "retired"
+    restored = client.post("/api/v1/admin/snapshots/restore", json={"snapshot_id": snapshot_id})
+    assert restored.status_code == 200
+
+
 # ---------------------------------------------------------------- Brian's real pipeline
 def _scripted_llm():
     """Answers like a careful model: quotes the line of the first excerpt that states an amount, cites [S1]."""
