@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import {
   addAdminWatch,
-  fetchPlannedSnapshots,
   fetchSnapshots,
   fetchFederalRegister,
   deliverAdminAlerts,
@@ -32,6 +31,11 @@ export default function AdminPanel({ role = "admin" }) {
   const [part, setPart] = useState("1026");
   const [tab, setTab] = useState("snapshots");
   const [snapshots, setSnapshots] = useState([]);
+  const [snapshotFilter, setSnapshotFilter] = useState("all");
+  const [plannedDates, setPlannedDates] = useState([]);
+  const [selectedDates, setSelectedDates] = useState([]);
+  const [explicitDate, setExplicitDate] = useState("");
+  const [snapshotDetails, setSnapshotDetails] = useState({});
   const [watches, setWatches] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [deliveryStatus, setDeliveryStatus] = useState(null);
@@ -44,12 +48,10 @@ export default function AdminPanel({ role = "admin" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const [start, setStart] = useState("2021-01-01");
-  const [end, setEnd] = useState("2026-09-01");
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
   const [maxDates, setMaxDates] = useState(12);
-  const [dates, setDates] = useState("");
-  const [retireReason, setRetireReason] = useState("");
-  const [retireTarget, setRetireTarget] = useState("");
+  const [retireReasons, setRetireReasons] = useState({});
   const [watchSection, setWatchSection] = useState("");
   const [watchLabel, setWatchLabel] = useState("");
   const [watchBy, setWatchBy] = useState("");
@@ -62,15 +64,19 @@ export default function AdminPanel({ role = "admin" }) {
   const refresh = async () => {
     setError("");
     try {
-      const [o, s, w, a, ids, ds] = await Promise.all([
-        getAdminOverview(),
-        getAdminSnapshots(part),
+      const o = await getAdminOverview();
+      const activePart = o.parts.includes(part) ? part : (o.parts[0] || "");
+      if (activePart !== part) setPart(activePart);
+      const [s, w, a, ids, ds] = await Promise.all([
+        getAdminSnapshots(activePart),
         getAdminWatches(),
         getAdminAlerts(false),
-        getAdminSections(part),
+        getAdminSections(activePart),
         getAlertDeliveryStatus(),
       ]);
       setOverview(o);
+      setStart((current) => current || o.coverage.start || "2021-01-01");
+      setEnd((current) => current || o.coverage.end || new Date().toISOString().slice(0, 10));
       setSnapshots(s.snapshots);
       setWatches(w.watches);
       setAlerts(a.alerts);
@@ -85,7 +91,11 @@ export default function AdminPanel({ role = "admin" }) {
     }
   };
 
-  useEffect(() => { refresh(); }, [part]);
+  useEffect(() => { refresh(); }, [part, snapshotFilter]);
+  useEffect(() => {
+    setPlannedDates([]);
+    setSelectedDates([]);
+  }, [part]);
 
   const run = async (label, action) => {
     setBusy(true);
@@ -102,12 +112,38 @@ export default function AdminPanel({ role = "admin" }) {
     }
   };
 
-  const fetchExplicit = () => {
-    const parsed = dates.split(",").map((d) => d.trim()).filter(Boolean);
-    run("Snapshot fetch", () => fetchSnapshots(part, parsed));
+  const createPlan = () => run("Plan", async () => {
+    const result = await planSnapshots(part, start, end, maxDates);
+    setPlannedDates(result.dates);
+    setSelectedDates(result.dates);
+    return result;
+  });
+
+  const addExplicitDate = () => {
+    if (explicitDate && !selectedDates.includes(explicitDate)) {
+      setSelectedDates((current) => [...current, explicitDate].sort());
+    }
+    setExplicitDate("");
   };
 
+  const toggleSelectedDate = (snapshotDate) => {
+    setSelectedDates((current) =>
+      current.includes(snapshotDate)
+        ? current.filter((value) => value !== snapshotDate)
+        : [...current, snapshotDate].sort()
+    );
+  };
+
+  const fetchSelectedDates = () => run("Snapshot fetch", async () => {
+    const result = await fetchSnapshots(part, selectedDates);
+    return { ...result, note: "Rebuild versions to include them in query results." };
+  });
+
   const loadDiff = () => run("Diff", () => getDiff(diffSection, diffFrom, diffTo).then(setDiff));
+  const canManageSnapshots = role === "admin";
+  const visibleSnapshots = snapshots.filter((snapshot) =>
+    snapshotFilter === "all" || snapshot.status === snapshotFilter
+  );
 
   return (
     <div>
@@ -125,7 +161,11 @@ export default function AdminPanel({ role = "admin" }) {
 
       <label style={{ display: "inline-block", marginRight: "1rem", marginBottom: "1rem" }}>
         Part{" "}
-        <input value={part} onChange={(e) => setPart(e.target.value)} pattern="[0-9]{4}" style={{ padding: "0.4rem" }} />
+        <select value={part} onChange={(e) => setPart(e.target.value)} style={{ padding: "0.4rem" }}>
+          {(overview?.parts || []).map((configuredPart) => (
+            <option key={configuredPart} value={configuredPart}>{configuredPart}</option>
+          ))}
+        </select>
       </label>
       <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem", flexWrap: "wrap" }}>
         {["snapshots", "watches", "alerts", "diff", ...(role === "admin" ? ["users"] : [])].map((name) => (
@@ -143,42 +183,124 @@ export default function AdminPanel({ role = "admin" }) {
           <div style={card}>
             <strong>Fetch and maintenance</strong>
             <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
-              <button disabled={busy} style={button} onClick={() => run("Amendment dates", () => refreshAmendmentDates(part))}>Refresh amendment dates</button>
-              <button disabled={busy} style={button} onClick={() => run("Federal Register", () => fetchFederalRegister(part))}>Fetch Federal Register</button>
-              <button disabled={busy} style={button} onClick={() => run("Rebuild", () => rebuildSnapshots(part))}>Rebuild versions</button>
+              {canManageSnapshots && (
+                <>
+                  <button disabled={busy} style={button} onClick={() => run("Amendment dates", () => refreshAmendmentDates(part))}>Refresh amendment dates</button>
+                  <button disabled={busy} style={button} onClick={() => run("Federal Register", () => fetchFederalRegister(part))}>Fetch Federal Register</button>
+                  <button disabled={busy} style={button} onClick={() => run("Rebuild", () => rebuildSnapshots(part))}>Rebuild versions</button>
+                </>
+              )}
             </div>
             <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
-              <label>Start <input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
-              <label>End <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} /></label>
-              <label>Max <input type="number" min="2" max="50" value={maxDates} onChange={(e) => setMaxDates(Number(e.target.value))} /></label>
-              <button disabled={busy} style={button} onClick={() => run("Plan", () => planSnapshots(part, start, end, maxDates))}>Plan dates</button>
-              <button disabled={busy} style={button} onClick={() => run("Fetch planned", () => fetchPlannedSnapshots(part, start, end, maxDates))}>Fetch planned</button>
+              <label>Start <input type="date" value={start} max={end || undefined} onChange={(e) => setStart(e.target.value)} /></label>
+              <label>End <input type="date" value={end} min={start || undefined} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setEnd(e.target.value)} /></label>
+              <label>Maximum dates <input type="number" min="2" max="50" value={maxDates} onChange={(e) => setMaxDates(Number(e.target.value))} /></label>
+              <button disabled={busy || !part || !start || !end || start > end} style={button} onClick={createPlan}>Plan dates</button>
             </div>
+            <p style={{ fontSize: "0.8rem", color: "#666", marginBottom: 0 }}>
+              Planning uses known amendment dates. If the date limit is reached, intermediate dates are sampled and validity intervals may be approximate.
+            </p>
             <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.75rem" }}>
-              <input aria-label="Explicit snapshot dates" value={dates} onChange={(e) => setDates(e.target.value)} placeholder="2024-01-01, 2025-01-01" style={{ flexGrow: 1, minWidth: 220, padding: "0.4rem" }} />
-              <button disabled={busy || !dates.trim()} style={button} onClick={fetchExplicit}>Fetch dates</button>
+              <label>Add a snapshot date <input type="date" value={explicitDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setExplicitDate(e.target.value)} /></label>
+              <button disabled={!explicitDate || selectedDates.includes(explicitDate)} style={button} onClick={addExplicitDate}>Add date</button>
             </div>
+            {plannedDates.length > 0 && (
+              <div style={{ marginTop: "1rem", padding: "0.75rem", background: "#f8fafc", borderRadius: 4 }}>
+                <strong>Planned snapshot dates</strong>
+                <div style={{ display: "flex", gap: "0.5rem 1rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
+                  {plannedDates.map((snapshotDate) => (
+                    <label key={snapshotDate}>
+                      <input type="checkbox" checked={selectedDates.includes(snapshotDate)} onChange={() => toggleSelectedDate(snapshotDate)} />
+                      {" "}{snapshotDate}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+            {selectedDates.filter((snapshotDate) => !plannedDates.includes(snapshotDate)).length > 0 && (
+              <div style={{ marginTop: "0.75rem", fontSize: "0.875rem", color: "#555" }}>
+                {selectedDates.filter((snapshotDate) => !plannedDates.includes(snapshotDate)).map((snapshotDate) => (
+                  <span key={snapshotDate} style={{ display: "inline-flex", alignItems: "center", gap: "0.25rem", marginRight: "0.75rem" }}>
+                    Added: {snapshotDate}
+                    <button type="button" aria-label={`Remove ${snapshotDate}`} onClick={() => toggleSelectedDate(snapshotDate)}>×</button>
+                  </span>
+                ))}
+              </div>
+            )}
+            {canManageSnapshots && selectedDates.length > 0 && (
+              <button disabled={busy} style={{ ...button, marginTop: "0.75rem" }} onClick={fetchSelectedDates}>
+                Fetch selected dates ({selectedDates.length})
+              </button>
+            )}
           </div>
 
           <div style={card}>
-            <strong>Snapshots</strong>
-            {snapshots.length === 0 && <p>No snapshots loaded.</p>}
-            {snapshots.map((s) => (
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+              <strong>Snapshots ({visibleSnapshots.length})</strong>
+              <label>Show{" "}
+                <select value={snapshotFilter} onChange={(e) => setSnapshotFilter(e.target.value)}>
+                  <option value="all">all states</option>
+                  <option value="active">active</option>
+                  <option value="retired">retired</option>
+                </select>
+              </label>
+            </div>
+            {visibleSnapshots.length === 0 && <p>No snapshots match this filter.</p>}
+            {visibleSnapshots.map((s) => (
               <div key={s.snapshot_id} style={{ borderTop: "1px solid #eee", padding: "0.75rem 0", display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
                 <div>
                   <strong>{s.snapshot_date}</strong> · {s.status} · {s.n_sections} sections · {Math.round(s.xml_bytes / 1024)} KB
                   {s.retired_reason && <div>Retired: {s.retired_reason}</div>}
-                </div>
-                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                  {s.status === "active" ? (
-                    <>
-                      <input value={retireTarget === s.snapshot_id ? retireReason : ""} onFocus={() => setRetireTarget(s.snapshot_id)} onChange={(e) => { setRetireTarget(s.snapshot_id); setRetireReason(e.target.value); }} placeholder="Retire reason" />
-                      <button disabled={busy || retireTarget !== s.snapshot_id || !retireReason.trim()} style={button} onClick={() => run("Retire", () => retireSnapshot(s.snapshot_id, retireReason))}>Retire</button>
-                    </>
-                  ) : (
-                    <button disabled={busy} style={button} onClick={() => run("Restore", () => restoreSnapshot(s.snapshot_id))}>Restore</button>
+                  <div>
+                    <button type="button" style={{ ...button, marginTop: "0.4rem" }} onClick={() => setSnapshotDetails((current) => ({ ...current, [s.snapshot_id]: !current[s.snapshot_id] }))}>
+                      {snapshotDetails[s.snapshot_id] ? "Hide details" : "Details"}
+                    </button>
+                  </div>
+                  {snapshotDetails[s.snapshot_id] && (
+                    <div style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "#555", overflowWrap: "anywhere" }}>
+                      <div>ID: {s.snapshot_id}</div>
+                      <div>Fetched: {s.fetched_at}</div>
+                      <div>Up to date as of: {s.up_to_date_as_of || "not recorded"}</div>
+                      <div>Source: <a href={s.source_url} target="_blank" rel="noreferrer">{s.source_url}</a></div>
+                      <div>XML SHA-256: {s.xml_sha256}</div>
+                    </div>
                   )}
                 </div>
+                <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                  {canManageSnapshots && s.status === "active" ? (
+                    <>
+                      <input
+                        aria-label={`Retirement reason for ${s.snapshot_id}`}
+                        value={retireReasons[s.snapshot_id] || ""}
+                        onChange={(e) => setRetireReasons((current) => ({ ...current, [s.snapshot_id]: e.target.value }))}
+                        placeholder="Reason required to retire"
+                      />
+                      <button disabled={busy || !(retireReasons[s.snapshot_id] || "").trim()} style={button} onClick={() => {
+                        if (window.confirm(`Retire snapshot ${s.snapshot_id}? Versions will be rebuilt from remaining active snapshots.`)) {
+                          run("Retire", () => retireSnapshot(s.snapshot_id, retireReasons[s.snapshot_id]));
+                        }
+                      }}>Retire</button>
+                    </>
+                  ) : canManageSnapshots && s.status !== "active" ? (
+                    <button disabled={busy} style={button} onClick={() => {
+                      if (window.confirm(`Restore snapshot ${s.snapshot_id}?`)) {
+                        run("Restore", () => restoreSnapshot(s.snapshot_id));
+                      }
+                    }}>Restore</button>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={card}>
+            <strong>Recent snapshot operations</strong>
+            {(overview?.runs || []).length === 0 && <p>No snapshot operations recorded.</p>}
+            {(overview?.runs || []).map((r) => (
+              <div key={r.run_id} style={{ borderTop: "1px solid #eee", padding: "0.6rem 0", fontSize: "0.875rem" }}>
+                <strong>{r.kind}</strong> · {r.status} · {r.started_at}
+                {r.finished_at && <> – {r.finished_at}</>}
+                {r.detail && <div style={{ color: "#555" }}>{r.detail}</div>}
               </div>
             ))}
           </div>

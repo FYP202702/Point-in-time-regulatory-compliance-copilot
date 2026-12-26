@@ -25,8 +25,12 @@ export const getDiff = (sectionId, a, b) =>
   call(`/diff?section_id=${encodeURIComponent(sectionId)}&date_a=${a}&date_b=${b}`);
 
 export const getAdminOverview = () => call("/admin/overview");
-export const getAdminSnapshots = (part) =>
-  call(`/admin/snapshots${part ? `?part=${encodeURIComponent(part)}` : ""}`);
+export const getAdminSnapshots = (part, activeOnly = false) => {
+  const params = new URLSearchParams();
+  if (part) params.set("part", part);
+  if (activeOnly) params.set("active_only", "true");
+  return call(`/admin/snapshots${params.size ? `?${params.toString()}` : ""}`);
+};
 export const getAdminSections = (part) =>
   call(`/admin/sections?part=${encodeURIComponent(part)}`);
 export const refreshAmendmentDates = (part) =>

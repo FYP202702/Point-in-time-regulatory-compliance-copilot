@@ -90,6 +90,26 @@ def _check_store_date(d: date) -> None:
         raise HTTPException(422, f"date {d} is in the future.")
 
 
+def _check_admin_part(part: str) -> None:
+    if part not in settings().parts:
+        raise HTTPException(422, f"Part {part} is not enabled. Configured parts: {', '.join(settings().parts)}")
+
+
+def _check_admin_range(start: date, end: date) -> None:
+    if start > end:
+        raise HTTPException(422, "start must not be after end")
+    if end > date.today():
+        raise HTTPException(422, "end must not be in the future")
+
+
+def _admin_snapshot_part(snapshot_id: str) -> str:
+    row = store().db.one("SELECT part FROM snapshots WHERE snapshot_id = ?", (snapshot_id,))
+    if not row:
+        raise HTTPException(404, f"Unknown snapshot: {snapshot_id}")
+    _check_admin_part(row["part"])
+    return row["part"]
+
+
 # ---------------------------------------------------------------- models
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
@@ -349,17 +369,21 @@ def admin_overview():
 
 
 @app.get("/api/v1/admin/snapshots", dependencies=[require_role("analyst")])
-def admin_snapshots(part: str | None = None):
-    return {"snapshots": store().list_snapshots(part)}
+def admin_snapshots(part: str | None = None, active_only: bool = False):
+    if part is not None:
+        _check_admin_part(part)
+    return {"snapshots": store().list_snapshots(part, active_only)}
 
 
 @app.get("/api/v1/admin/sections", dependencies=[require_role("analyst")])
 def admin_sections(part: str):
+    _check_admin_part(part)
     return {"section_ids": store().section_ids(part)}
 
 
 @app.post("/api/v1/admin/snapshots/amendment-dates", dependencies=[require_role("admin")])
 def admin_refresh_amendment_dates(req: PartRequest):
+    _check_admin_part(req.part)
     try:
         n = snapshot_manager().refresh_amendment_dates(req.part)
         return {"rows": n, "distinct_dates": len(store().distinct_amendment_dates(req.part))}
@@ -369,6 +393,7 @@ def admin_refresh_amendment_dates(req: PartRequest):
 
 @app.post("/api/v1/admin/snapshots/federal-register", dependencies=[require_role("admin")])
 def admin_fetch_federal_register(req: PartRequest):
+    _check_admin_part(req.part)
     try:
         n = snapshot_manager().fetch_federal_register(req.part)
         return {"documents": n}
@@ -378,8 +403,8 @@ def admin_fetch_federal_register(req: PartRequest):
 
 @app.post("/api/v1/admin/snapshots/plan", dependencies=[require_role("analyst")])
 def admin_plan_snapshots(req: PlanRequest):
-    if req.start > req.end:
-        raise HTTPException(422, "start must not be after end")
+    _check_admin_part(req.part)
+    _check_admin_range(req.start, req.end)
     mgr = snapshot_manager()
     return {
         "dates": [
@@ -391,6 +416,9 @@ def admin_plan_snapshots(req: PlanRequest):
 
 @app.post("/api/v1/admin/snapshots/fetch", dependencies=[require_role("admin")])
 def admin_fetch_snapshots(req: FetchRequest):
+    _check_admin_part(req.part)
+    if any(d > date.today() for d in req.dates):
+        raise HTTPException(422, "snapshot dates must not be in the future")
     mgr = snapshot_manager()
     results = []
     for snapshot_date in sorted(set(req.dates)):
@@ -403,8 +431,8 @@ def admin_fetch_snapshots(req: FetchRequest):
 
 @app.post("/api/v1/admin/snapshots/fetch-planned", dependencies=[require_role("admin")])
 def admin_fetch_planned(req: PlanRequest):
-    if req.start > req.end:
-        raise HTTPException(422, "start must not be after end")
+    _check_admin_part(req.part)
+    _check_admin_range(req.start, req.end)
     try:
         return {
             "snapshots": snapshot_manager().fetch_planned(
@@ -417,6 +445,7 @@ def admin_fetch_planned(req: PlanRequest):
 
 @app.post("/api/v1/admin/snapshots/rebuild", dependencies=[require_role("admin")])
 def admin_rebuild(req: PartRequest):
+    _check_admin_part(req.part)
     try:
         result = snapshot_manager().rebuild(req.part)
         return {
@@ -435,10 +464,11 @@ def admin_rebuild(req: PartRequest):
 
 @app.post("/api/v1/admin/snapshots/retire", dependencies=[require_role("admin")])
 def admin_retire_snapshot(req: SnapshotActionRequest):
-    if not req.reason:
+    if not req.reason or not req.reason.strip():
         raise HTTPException(422, "reason is required")
+    _admin_snapshot_part(req.snapshot_id)
     try:
-        result = snapshot_manager().retire_snapshot(req.snapshot_id, req.reason)
+        result = snapshot_manager().retire_snapshot(req.snapshot_id, req.reason.strip())
         return {
             "versions": result.n_versions,
             "added": len(result.changes.added),
@@ -453,6 +483,7 @@ def admin_retire_snapshot(req: SnapshotActionRequest):
 
 @app.post("/api/v1/admin/snapshots/restore", dependencies=[require_role("admin")])
 def admin_restore_snapshot(req: SnapshotActionRequest):
+    _admin_snapshot_part(req.snapshot_id)
     try:
         result = snapshot_manager().restore_snapshot(req.snapshot_id)
         return {

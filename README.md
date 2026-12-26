@@ -154,6 +154,12 @@ npm start
 
 Open http://localhost:3000. Without Node: `docker compose up --build frontend`.
 
+The **Administration** tab provides snapshot planning and lifecycle controls: review and
+select amendment dates, add explicit dates, fetch selected snapshots, rebuild versions,
+retire/restore snapshots, inspect snapshot metadata, and review recent ingest operations.
+The controls are limited to parts configured in `COPILOT_PARTS`; only admins can mutate
+snapshot data.
+
 **Everything in Docker:** stop the standalone database first (`.\scripts\windows\postgres.ps1 down`), then `docker compose up --build`. The backend reads your `.env` and mounts `.\data`.
 
 **Tests:** `.\.venv\Scripts\python.exe -m pytest -q`
