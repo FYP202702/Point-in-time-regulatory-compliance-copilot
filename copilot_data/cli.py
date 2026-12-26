@@ -16,6 +16,9 @@ Command line for the data lane:   python -m copilot_data.cli <command> [options]
   diff --part 1026 --from D --to D [--section 1026.18] [--json]
   watch-add 1026.18 [--label L]  |  watch-list  |  watch-remove WATCH_ID
   alerts [--unseen]  |  alert-seen ALERT_ID
+  alert-deliver                         retry pending alert deliveries
+  alert-delivery-status                 show delivery job counts
+  alert-delivery-retry DELIVERY_ID      reset a delivery job for another attempt
   export [--part 1026]                  write data/section_versions.jsonl + .meta.json for Brian
   storage                               disk and dedup report
   sql "SELECT ..."                      run a read-only query on whichever database COPILOT_DB_URL points at
@@ -37,6 +40,7 @@ from .alerts import add_watch, list_alerts, list_watches, mark_seen, remove_watc
 from .config import DataSettings
 from .db import connect
 from .diff import diff_part, diff_section
+from .delivery import deliver_pending_alerts, delivery_status, retry_delivery
 from .export import export_versions
 from .snapshot_manager import SnapshotManager
 from .store import Store
@@ -102,10 +106,14 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("diff"); p.add_argument("--part", required=True); p.add_argument("--from", dest="d1", type=_d, required=True)
     p.add_argument("--to", dest="d2", type=_d, required=True); p.add_argument("--section"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("watch-add"); p.add_argument("section_id"); p.add_argument("--label"); p.add_argument("--by")
+    p.add_argument("--email", action="append", dest="emails", help="Email recipient for this watch")
     sub.add_parser("watch-list")
     p = sub.add_parser("watch-remove"); p.add_argument("watch_id")
     p = sub.add_parser("alerts"); p.add_argument("--unseen", action="store_true")
     p = sub.add_parser("alert-seen"); p.add_argument("alert_id")
+    sub.add_parser("alert-deliver")
+    sub.add_parser("alert-delivery-status")
+    p = sub.add_parser("alert-delivery-retry"); p.add_argument("delivery_id")
     p = sub.add_parser("export"); p.add_argument("--part", action="append")
     sub.add_parser("storage")
     p = sub.add_parser("sql"); p.add_argument("query")
@@ -161,7 +169,8 @@ def main(argv: list[str] | None = None) -> None:
             out = pdiff.to_dict() if args.json else {"counts": pdiff.counts,
                                                      "changed": [(x.section_id, x.status) for x in pdiff.sections]}
     elif args.cmd == "watch-add":
-        out = {"watch_id": add_watch(store, args.section_id, args.label, args.by)}
+        targets = [{"channel": "email", "destination": email} for email in (args.emails or [])]
+        out = {"watch_id": add_watch(store, args.section_id, args.label, args.by, targets)}
     elif args.cmd == "watch-list":
         out = list_watches(store)
     elif args.cmd == "watch-remove":
@@ -170,6 +179,12 @@ def main(argv: list[str] | None = None) -> None:
         out = list_alerts(store, args.unseen)
     elif args.cmd == "alert-seen":
         out = {"updated": mark_seen(store, args.alert_id)}
+    elif args.cmd == "alert-deliver":
+        out = deliver_pending_alerts(store, s)
+    elif args.cmd == "alert-delivery-status":
+        out = delivery_status(store)
+    elif args.cmd == "alert-delivery-retry":
+        out = {"retried": retry_delivery(store, args.delivery_id)}
     elif args.cmd == "export":
         out = export_versions(store, parts=args.part)
     elif args.cmd == "storage":

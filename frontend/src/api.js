@@ -74,11 +74,16 @@ export const restoreSnapshot = (snapshotId) =>
     body: JSON.stringify({ snapshot_id: snapshotId }),
   });
 export const getAdminWatches = () => call("/admin/watches");
-export const addAdminWatch = (sectionId, label, createdBy) =>
+export const addAdminWatch = (sectionId, label, createdBy, emailRecipients = []) =>
   call("/admin/watches", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ section_id: sectionId, label: label || null, created_by: createdBy || null }),
+    body: JSON.stringify({
+      section_id: sectionId,
+      label: label || null,
+      created_by: createdBy || null,
+      email_recipients: emailRecipients,
+    }),
   });
 export const removeAdminWatch = (watchId) =>
   call("/admin/watches/remove", {
@@ -93,4 +98,17 @@ export const markAdminAlertSeen = (alertId) =>
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ alert_id: alertId }),
+  });
+export const getAlertDeliveryStatus = () => call("/admin/alerts/delivery-status");
+export const deliverAdminAlerts = (alertId = null) =>
+  call("/admin/alerts/deliver", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ alert_id: alertId }),
+  });
+export const retryAdminAlertDelivery = (deliveryId) =>
+  call("/admin/alerts/delivery-retry", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ delivery_id: deliveryId }),
   });

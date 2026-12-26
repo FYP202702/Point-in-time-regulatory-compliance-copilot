@@ -136,6 +136,26 @@ CREATE TABLE IF NOT EXISTS alerts (
     created_at        TEXT NOT NULL,
     seen_at           TEXT
 );
+CREATE TABLE IF NOT EXISTS watch_delivery_targets (
+    watch_id  TEXT NOT NULL,
+    channel   TEXT NOT NULL,
+    destination TEXT NOT NULL,
+    active    INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (watch_id, channel, destination)
+);
+CREATE TABLE IF NOT EXISTS alert_deliveries (
+    delivery_id    TEXT PRIMARY KEY,
+    alert_id       TEXT NOT NULL,
+    channel        TEXT NOT NULL,
+    destination    TEXT NOT NULL,
+    status         TEXT NOT NULL DEFAULT 'pending',
+    attempts       INTEGER NOT NULL DEFAULT 0,
+    last_attempt_at TEXT,
+    delivered_at   TEXT,
+    error          TEXT,
+    created_at     TEXT NOT NULL,
+    UNIQUE (alert_id, channel, destination)
+);
 CREATE TABLE IF NOT EXISTS ingest_runs (
     run_id      TEXT PRIMARY KEY,
     kind        TEXT NOT NULL,
@@ -374,6 +394,7 @@ class Store:
     def counts(self) -> dict[str, int]:
         out = {}
         for t in ("snapshots", "section_texts", "snapshot_sections", "section_versions", "amendment_dates",
-                  "fr_documents", "version_amendments", "watches", "alerts"):
+                  "fr_documents", "version_amendments", "watches", "watch_delivery_targets",
+                  "alerts", "alert_deliveries"):
             out[t] = int(self.db.scalar(f"SELECT COUNT(*) AS n FROM {t}") or 0)
         return out

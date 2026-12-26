@@ -46,3 +46,15 @@ class DataSettings:
 
     # Amendment linking: how far an FR effective date may be from a version's valid_from
     link_window_days: int = field(default_factory=lambda: int(_env("FR_LINK_WINDOW_DAYS", "7")))
+
+    # Change alert delivery
+    alert_slack_webhook_url: str | None = field(default_factory=lambda: _env("ALERT_SLACK_WEBHOOK_URL"))
+    alert_email_recipients: tuple[str, ...] = field(default_factory=lambda: tuple(
+        r.strip() for r in (_env("ALERT_EMAIL_RECIPIENTS", "") or "").split(",") if r.strip()))
+    alert_smtp_host: str | None = field(default_factory=lambda: _env("ALERT_SMTP_HOST"))
+    alert_smtp_port: int = field(default_factory=lambda: int(_env("ALERT_SMTP_PORT", "587")))
+    alert_smtp_username: str | None = field(default_factory=lambda: _env("ALERT_SMTP_USERNAME"))
+    alert_smtp_password: str | None = field(default_factory=lambda: _env("ALERT_SMTP_PASSWORD"))
+    alert_smtp_from: str | None = field(default_factory=lambda: _env("ALERT_SMTP_FROM"))
+    alert_smtp_use_tls: bool = field(default_factory=lambda: (_env("ALERT_SMTP_USE_TLS", "true") or "true").lower() == "true")
+    alert_max_attempts: int = field(default_factory=lambda: int(_env("ALERT_MAX_ATTEMPTS", "3")))

@@ -4,6 +4,8 @@ import {
   fetchPlannedSnapshots,
   fetchSnapshots,
   fetchFederalRegister,
+  deliverAdminAlerts,
+  getAlertDeliveryStatus,
   getAdminAlerts,
   getAdminOverview,
   getAdminSnapshots,
@@ -17,6 +19,7 @@ import {
   removeAdminWatch,
   restoreSnapshot,
   retireSnapshot,
+  retryAdminAlertDelivery,
 } from "./api";
 
 const card = { border: "1px solid #ccc", borderRadius: 6, padding: "1rem", marginBottom: "1rem" };
@@ -29,6 +32,7 @@ export default function AdminPanel() {
   const [snapshots, setSnapshots] = useState([]);
   const [watches, setWatches] = useState([]);
   const [alerts, setAlerts] = useState([]);
+  const [deliveryStatus, setDeliveryStatus] = useState(null);
   const [sectionIds, setSectionIds] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -43,6 +47,7 @@ export default function AdminPanel() {
   const [watchSection, setWatchSection] = useState("");
   const [watchLabel, setWatchLabel] = useState("");
   const [watchBy, setWatchBy] = useState("");
+  const [watchEmails, setWatchEmails] = useState("");
   const [diffSection, setDiffSection] = useState("");
   const [diffFrom, setDiffFrom] = useState("");
   const [diffTo, setDiffTo] = useState("");
@@ -51,18 +56,20 @@ export default function AdminPanel() {
   const refresh = async () => {
     setError("");
     try {
-      const [o, s, w, a, ids] = await Promise.all([
+      const [o, s, w, a, ids, ds] = await Promise.all([
         getAdminOverview(),
         getAdminSnapshots(part),
         getAdminWatches(),
         getAdminAlerts(false),
         getAdminSections(part),
+        getAlertDeliveryStatus(),
       ]);
       setOverview(o);
       setSnapshots(s.snapshots);
       setWatches(w.watches);
       setAlerts(a.alerts);
       setSectionIds(ids.section_ids);
+      setDeliveryStatus(ds);
     } catch (e) {
       setError(e.message);
     }
@@ -179,7 +186,13 @@ export default function AdminPanel() {
               </select>
               <input value={watchLabel} onChange={(e) => setWatchLabel(e.target.value)} placeholder="Label" />
               <input value={watchBy} onChange={(e) => setWatchBy(e.target.value)} placeholder="Created by" />
-              <button disabled={busy || !watchSection} style={button} onClick={() => run("Watch", () => addAdminWatch(watchSection, watchLabel, watchBy))}>Watch section</button>
+              <input value={watchEmails} onChange={(e) => setWatchEmails(e.target.value)} placeholder="Email recipients (comma-separated)" style={{ minWidth: 220 }} />
+              <button disabled={busy || !watchSection} style={button} onClick={() => run("Watch", () => addAdminWatch(
+                watchSection,
+                watchLabel,
+                watchBy,
+                watchEmails.split(",").map((email) => email.trim()).filter(Boolean),
+              ))}>Watch section</button>
             </div>
           </div>
           <div style={card}>
@@ -198,16 +211,34 @@ export default function AdminPanel() {
       {tab === "alerts" && (
         <div style={card}>
           <strong>Change alerts</strong>
+          {deliveryStatus && (
+            <p style={{ fontSize: "0.875rem", color: "#555" }}>
+              Delivery: {deliveryStatus.sent} sent · {deliveryStatus.pending} pending or failed
+            </p>
+          )}
+          <button disabled={busy} style={{ ...button, marginBottom: "0.75rem" }} onClick={() => run("Deliver", () => deliverAdminAlerts())}>Deliver pending</button>
           {alerts.length === 0 && <p>No alerts.</p>}
           {alerts.map((a) => (
             <div key={a.alert_id} style={{ borderTop: "1px solid #eee", padding: "0.75rem 0", display: "flex", justifyContent: "space-between", gap: "1rem" }}>
               <div>
                 <strong>§ {a.section_id}</strong> · {a.change_date}
                 <div>{a.summary}</div>
+                {a.deliveries && a.deliveries.map((d) => (
+                  <div key={d.delivery_id} style={{ marginTop: "0.35rem", fontSize: "0.875rem" }}>
+                    {d.channel}: {d.destination} · <strong>{d.status}</strong>
+                    {d.status === "failed" && d.error && <> · {d.error}</>}
+                    {d.status === "failed" && (
+                      <button disabled={busy} style={{ ...button, marginLeft: "0.5rem" }} onClick={() => run("Retry delivery", () => retryAdminAlertDelivery(d.delivery_id))}>Retry</button>
+                    )}
+                  </div>
+                ))}
               </div>
-              {!a.seen_at && (
-                <button disabled={busy} style={button} onClick={() => run("Mark seen", () => markAdminAlertSeen(a.alert_id))}>Mark seen</button>
-              )}
+              <div style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+                <button disabled={busy} style={button} onClick={() => run("Deliver alert", () => deliverAdminAlerts(a.alert_id))}>Deliver</button>
+                {!a.seen_at && (
+                  <button disabled={busy} style={button} onClick={() => run("Mark seen", () => markAdminAlertSeen(a.alert_id))}>Mark seen</button>
+                )}
+              </div>
             </div>
           ))}
         </div>
