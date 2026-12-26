@@ -8,7 +8,7 @@ jest.mock("./api");
 const coverage = {
   start: "2021-01-01",
   end: "2026-09-01",
-  parts: ["1026"],
+  parts: ["1002", "1005", "1024", "1026"],
 };
 
 beforeEach(() => {

@@ -30,8 +30,9 @@ from typing import Any
 # ---------------------------------------------------------------------------
 ECFR_TITLE = 12
 ECFR_CHAPTER = "X"
-DEFAULT_PARTS = ("1026",)                       # start with Reg Z, widen later
 CHAPTER_X_NAMED_PARTS = ("1002", "1005", "1024", "1026")
+CHAPTER_X_PARTS = CHAPTER_X_NAMED_PARTS
+DEFAULT_PARTS = CHAPTER_X_PARTS
 LICENCE = "United States Government work (17 U.S.C. 105) - public domain"
 
 EXPORT_JSONL = "data/section_versions.jsonl"    # Rami writes, Brian's build_index reads

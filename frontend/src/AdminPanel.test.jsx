@@ -8,7 +8,7 @@ jest.mock("./api");
 beforeEach(() => {
   jest.clearAllMocks();
   api.getAdminOverview.mockResolvedValue({
-    parts: ["1026"],
+    parts: ["1002", "1005", "1024", "1026"],
     coverage: { start: "2021-01-01", end: "2026-09-01" },
     counts: { snapshots: 1, watches: 0, alerts: 0 },
     runs: [],
@@ -16,7 +16,7 @@ beforeEach(() => {
   api.getAdminSnapshots.mockResolvedValue({ snapshots: [] });
   api.getAdminWatches.mockResolvedValue({ watches: [] });
   api.getAdminAlerts.mockResolvedValue({ alerts: [] });
-  api.getAdminSections.mockResolvedValue({ section_ids: ["1026-1"] });
+  api.getAdminSections.mockResolvedValue({ section_ids: ["1002-1", "1026-1"] });
   api.getAlertDeliveryStatus.mockResolvedValue({ sent: 0, pending: 0 });
   api.getAdminUsers.mockResolvedValue({ users: [] });
   api.planSnapshots.mockResolvedValue({ dates: ["2024-05-14"] });
@@ -34,7 +34,7 @@ test("analysts can plan snapshot dates but cannot mutate snapshots", async () =>
 
   await waitFor(() =>
     expect(api.planSnapshots).toHaveBeenCalledWith(
-      "1026",
+      "1002",
       "2021-01-01",
       "2026-09-01",
       12,
