@@ -156,6 +156,14 @@ CREATE TABLE IF NOT EXISTS alert_deliveries (
     created_at     TEXT NOT NULL,
     UNIQUE (alert_id, channel, destination)
 );
+CREATE TABLE IF NOT EXISTS users (
+    username   TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL,
+    role       TEXT NOT NULL,
+    active     INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS ingest_runs (
     run_id      TEXT PRIMARY KEY,
     kind        TEXT NOT NULL,
@@ -395,6 +403,6 @@ class Store:
         out = {}
         for t in ("snapshots", "section_texts", "snapshot_sections", "section_versions", "amendment_dates",
                   "fr_documents", "version_amendments", "watches", "watch_delivery_targets",
-                  "alerts", "alert_deliveries"):
+                  "alerts", "alert_deliveries", "users"):
             out[t] = int(self.db.scalar(f"SELECT COUNT(*) AS n FROM {t}") or 0)
         return out
