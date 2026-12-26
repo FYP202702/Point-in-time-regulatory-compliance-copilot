@@ -28,7 +28,7 @@ const button = { padding: "0.4rem 0.75rem" };
 
 export default function AdminPanel({ role = "admin" }) {
   const [overview, setOverview] = useState(null);
-  const [part, setPart] = useState("1026");
+  const [part, setPart] = useState("1002");
   const [tab, setTab] = useState("snapshots");
   const [snapshots, setSnapshots] = useState([]);
   const [snapshotFilter, setSnapshotFilter] = useState("all");

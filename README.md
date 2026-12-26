@@ -128,10 +128,12 @@ Copy `.env.example` to `.env` (see above), then set `LLM_API_KEY`. The other eng
 ```powershell
 .\scripts\windows\postgres.ps1 up
 .\scripts\windows\rami.ps1 init-db
-.\scripts\windows\rami.ps1 amendment-dates --part 1026
-.\scripts\windows\rami.ps1 fr-fetch --part 1026
-.\scripts\windows\rami.ps1 fetch-planned --part 1026 --start 2022-01-01 --end 2026-09-01 --max 6
-.\scripts\windows\rami.ps1 rebuild --part 1026
+for $part in 1002,1005,1024,1026 {
+  .\scripts\windows\rami.ps1 amendment-dates --part $part
+  .\scripts\windows\rami.ps1 fr-fetch --part $part
+  .\scripts\windows\rami.ps1 fetch-planned --part $part --start 2022-01-01 --end 2026-09-01 --max 6
+  .\scripts\windows\rami.ps1 rebuild --part $part
+}
 ```
 
 Brian's index covers parts 1002, 1005, 1024 and 1026 from 2021-01-01. Ask Rami which parts and dates he loaded so your database matches it.
