@@ -15,6 +15,12 @@ from copilot_data.config import DataSettings
 from copilot_data.db import connect
 from copilot_data.diff import diff_section
 from copilot_data.alerts import add_watch, list_alerts, list_watches, mark_seen, remove_watch
+from copilot_data.delivery import (
+    deliver_pending_alerts,
+    delivery_status,
+    queue_alert_deliveries,
+    retry_delivery,
+)
 from copilot_data.snapshot_manager import SnapshotManager
 from copilot_data.store import Store
 from copilot_shared.contract import is_in_force
@@ -145,6 +151,7 @@ class WatchRequest(BaseModel):
     section_id: str = Field(min_length=3, max_length=30)
     label: str | None = Field(default=None, max_length=200)
     created_by: str | None = Field(default=None, max_length=100)
+    email_recipients: list[str] = Field(default_factory=list, max_length=20)
 
 
 class WatchRemoveRequest(BaseModel):
@@ -153,6 +160,14 @@ class WatchRemoveRequest(BaseModel):
 
 class AlertSeenRequest(BaseModel):
     alert_id: str = Field(min_length=3, max_length=100)
+
+
+class AlertDeliveryRequest(BaseModel):
+    alert_id: str | None = Field(default=None, min_length=3, max_length=100)
+
+
+class DeliveryRetryRequest(BaseModel):
+    delivery_id: str = Field(min_length=3, max_length=100)
 
 
 # ---------------------------------------------------------------- endpoints
@@ -322,6 +337,7 @@ def admin_rebuild(req: PartRequest):
             "changed": len(result.changes.changed),
             "links": result.link_stats,
             "alerts": len(result.alerts_created),
+            "delivery": result.delivery,
             "warnings": result.warnings,
         }
     except Exception as exc:
@@ -368,7 +384,8 @@ def admin_watches():
 
 @app.post("/api/v1/admin/watches")
 def admin_add_watch(req: WatchRequest):
-    watch_id = add_watch(store(), req.section_id, req.label, req.created_by)
+    targets = [{"channel": "email", "destination": email} for email in req.email_recipients]
+    watch_id = add_watch(store(), req.section_id, req.label, req.created_by, targets)
     return {"watch_id": watch_id}
 
 
@@ -385,3 +402,27 @@ def admin_alerts(unseen: bool = False):
 @app.post("/api/v1/admin/alerts/seen")
 def admin_mark_alert_seen(req: AlertSeenRequest):
     return {"updated": mark_seen(store(), req.alert_id)}
+
+
+@app.get("/api/v1/admin/alerts/delivery-status")
+def admin_alert_delivery_status():
+    return delivery_status(store())
+
+
+@app.post("/api/v1/admin/alerts/deliver")
+def admin_deliver_alerts(req: AlertDeliveryRequest):
+    s = settings()
+    if req.alert_id:
+        queued = queue_alert_deliveries(store(), [req.alert_id], s)
+    else:
+        queued = 0
+    return {"queued": queued, "delivery": deliver_pending_alerts(store(), s), "status": delivery_status(store())}
+
+
+@app.post("/api/v1/admin/alerts/delivery-retry")
+def admin_retry_alert_delivery(req: DeliveryRetryRequest):
+    retried = retry_delivery(store(), req.delivery_id)
+    if not retried:
+        raise HTTPException(404, f"Unknown delivery: {req.delivery_id}")
+    result = deliver_pending_alerts(store(), settings())
+    return {"retried": True, "delivery": result, "status": delivery_status(store())}

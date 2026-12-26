@@ -108,16 +108,22 @@ def test_admin_watch_and_alert_workflow(client):
         "section_id": "9001.4",
         "label": "Threshold",
         "created_by": "admin",
+        "email_recipients": ["ops@example.com"],
     })
     assert created.status_code == 200
     watch_id = created.json()["watch_id"]
     watches = client.get("/api/v1/admin/watches").json()["watches"]
     assert any(w["watch_id"] == watch_id for w in watches)
+    assert watches[0]["delivery_targets"] == [
+        {"channel": "email", "destination": "ops@example.com"}
+    ]
     assert client.post("/api/v1/admin/watches/remove", json={"watch_id": watch_id}).json()["removed"] == 1
     assert client.get("/api/v1/admin/watches").json()["watches"] == []
 
     alerts = client.get("/api/v1/admin/alerts").json()["alerts"]
     assert isinstance(alerts, list)
+    status = client.get("/api/v1/admin/alerts/delivery-status").json()
+    assert "pending" in status and "sent" in status
 
 
 def test_admin_snapshot_retire_and_restore(client):

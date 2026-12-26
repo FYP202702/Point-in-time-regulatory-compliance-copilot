@@ -68,6 +68,35 @@ COPILOT_TEST_DB_URL=postgresql://copilot:copilot@localhost:5432/copilot_test pyt
 
 The step-by-step guide (database connection first) is "Rami's Lane: Data & Temporal Layer".
 
+## Change alert delivery
+
+Watched sections can receive change alerts through Slack or email. Configure the optional
+variables in `.env`:
+
+```text
+ALERT_SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+ALERT_EMAIL_RECIPIENTS=ops@example.com,compliance@example.com
+ALERT_SMTP_HOST=smtp.example.com
+ALERT_SMTP_PORT=587
+ALERT_SMTP_USERNAME=...
+ALERT_SMTP_PASSWORD=...
+ALERT_SMTP_FROM=alerts@example.com
+ALERT_SMTP_USE_TLS=true
+ALERT_MAX_ATTEMPTS=3
+```
+
+Email recipients can also be attached to an individual watch from the Administration UI.
+Rebuilding a part queues new alert deliveries automatically. Delivery jobs are recorded in
+PostgreSQL/SQLite, retried up to `ALERT_MAX_ATTEMPTS`, and visible with sent/failed status.
+
+CLI:
+
+```powershell
+.\.venv\Scripts\python.exe -m copilot_data.cli watch-add 1026.18 --email ops@example.com
+.\.venv\Scripts\python.exe -m copilot_data.cli alert-deliver
+.\.venv\Scripts\python.exe -m copilot_data.cli alert-delivery-status
+```
+
 ## Shared files — keep identical in both packages
 
 `copilot_shared/` (incl. `envfile.py`), `scripts/sync_index.py`, `tests/test_integration_rami_brian.py`.

@@ -7,8 +7,9 @@ manager passes the list of NEW version ids here; each one belonging to a
 watched section raises an alert with a short summary of what changed and the
 Federal Register rule(s) behind it.
 
-Alerts are stored in the database. Tony's admin screen lists them and marks
-them seen; sending e-mail or Slack messages is deliberately out of scope.
+Alerts are stored in the database. Tony's admin screen lists them, marks
+them seen, and shows delivery status. Delivery jobs are sent by email or
+Slack and retried through the delivery module.
 """
 from __future__ import annotations
 
@@ -21,22 +22,41 @@ from .diff import diff_section
 from .store import Store, now_iso
 
 
-def add_watch(store: Store, section_id: str, label: str | None = None, created_by: str | None = None) -> str:
+def add_watch(store: Store, section_id: str, label: str | None = None, created_by: str | None = None,
+              delivery_targets: list[dict[str, str]] | None = None) -> str:
     existing = store.db.one("SELECT watch_id FROM watches WHERE section_id = ? AND active = 1", (section_id,))
     if existing:
-        return existing["watch_id"]
-    wid = uuid.uuid4().hex[:12]
-    store.db.execute("INSERT INTO watches(watch_id, section_id, label, created_by, created_at, active) VALUES (?,?,?,?,?,1)",
-                     (wid, section_id, label, created_by, now_iso()))
-    return wid
+        watch_id = existing["watch_id"]
+    else:
+        watch_id = uuid.uuid4().hex[:12]
+        store.db.execute("INSERT INTO watches(watch_id, section_id, label, created_by, created_at, active) VALUES (?,?,?,?,?,1)",
+                         (watch_id, section_id, label, created_by, now_iso()))
+    for target in delivery_targets or []:
+        channel = str(target.get("channel", "")).strip().lower()
+        destination = str(target.get("destination", "")).strip()
+        if channel == "email" and destination:
+            store.db.execute(
+                "INSERT INTO watch_delivery_targets(watch_id, channel, destination, active)"
+                " VALUES (?,?,?,1) ON CONFLICT (watch_id, channel, destination) DO UPDATE SET active = 1",
+                (watch_id, channel, destination),
+            )
+    return watch_id
 
 
 def remove_watch(store: Store, watch_id: str) -> int:
+    store.db.execute("UPDATE watch_delivery_targets SET active = 0 WHERE watch_id = ?", (watch_id,))
     return store.db.execute("UPDATE watches SET active = 0 WHERE watch_id = ?", (watch_id,))
 
 
 def list_watches(store: Store) -> list[dict[str, Any]]:
-    return store.db.query("SELECT * FROM watches WHERE active = 1 ORDER BY section_id")
+    watches = store.db.query("SELECT * FROM watches WHERE active = 1 ORDER BY section_id")
+    for watch in watches:
+        watch["delivery_targets"] = store.db.query(
+            "SELECT channel, destination FROM watch_delivery_targets"
+            " WHERE watch_id = ? AND active = 1 ORDER BY channel, destination",
+            (watch["watch_id"],),
+        )
+    return watches
 
 
 def raise_alerts(store: Store, new_version_ids: list[str]) -> list[str]:
@@ -73,7 +93,14 @@ def raise_alerts(store: Store, new_version_ids: list[str]) -> list[str]:
 
 def list_alerts(store: Store, unseen_only: bool = False) -> list[dict[str, Any]]:
     sql = "SELECT * FROM alerts" + (" WHERE seen_at IS NULL" if unseen_only else "") + " ORDER BY change_date DESC"
-    return store.db.query(sql)
+    alerts = store.db.query(sql)
+    for alert in alerts:
+        alert["deliveries"] = store.db.query(
+            "SELECT delivery_id, channel, destination, status, attempts, last_attempt_at, delivered_at, error"
+            " FROM alert_deliveries WHERE alert_id = ? ORDER BY channel",
+            (alert["alert_id"],),
+        )
+    return alerts
 
 
 def mark_seen(store: Store, alert_id: str) -> int:

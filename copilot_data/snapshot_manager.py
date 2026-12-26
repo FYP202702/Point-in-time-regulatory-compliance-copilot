@@ -27,6 +27,7 @@ from typing import Any
 from .alerts import raise_alerts
 from .amendments import link_part
 from .config import DataSettings
+from .delivery import queue_alert_deliveries, deliver_pending_alerts
 from .ecfr_client import EcfrClient, normalise_version_records
 from .federal_register import FederalRegisterClient
 from .parser import parse_part_xml
@@ -42,6 +43,7 @@ class RebuildResult:
     warnings: list[str] = field(default_factory=list)
     link_stats: dict[str, int] = field(default_factory=dict)
     alerts_created: list[str] = field(default_factory=list)
+    delivery: dict[str, int] = field(default_factory=dict)
 
 
 class SnapshotManager:
@@ -124,13 +126,15 @@ class SnapshotManager:
             self.store.replace_versions(part, build.versions)
             links = link_part(self.store, part, self.s.link_window_days)
             alerts = raise_alerts(self.store, changes.added)
+            queue_alert_deliveries(self.store, alerts, self.s)
+            delivery = deliver_pending_alerts(self.store, self.s)
             cs, ce = self.store.coverage()
             if cs and ce:
                 self.store.set_meta("coverage_start", cs.isoformat())
                 self.store.set_meta("coverage_end", ce.isoformat())
             self.store.finish_run(run, "ok", f"{len(build.versions)} versions, +{len(changes.added)} "
                                              f"-{len(changes.removed)} ~{len(changes.changed)}, {len(build.warnings)} warnings")
-            return RebuildResult(part, len(build.versions), changes, build.warnings, links, alerts)
+            return RebuildResult(part, len(build.versions), changes, build.warnings, links, alerts, delivery)
         except Exception as exc:
             self.store.finish_run(run, "error", f"{type(exc).__name__}: {exc}")
             raise
